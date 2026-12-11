@@ -151,7 +151,52 @@ label.f{display:block;font-weight:800;font-size:14px;color:var(--soft);margin:14
 .soon{padding:28px 18px;text-align:center}
 .soon svg{width:180px;height:120px}
 .soon h2{font-size:26px;font-weight:900;margin:8px 0}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Einkauf */
+.mhead .sync{position:static;background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.shop-add{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 16px 8px}
+.addbar{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:20px;padding:6px 6px 6px 18px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(23,69,59,.35);border:2px solid transparent}
+.addbar:focus-within{border-color:var(--pine)}
+.addbar input{flex:1;border:0;background:none;font-size:18px;font-weight:700;min-height:48px;outline:none}
+.addbar input::placeholder{color:var(--soft);font-weight:600}
+.addbar button{flex:none;width:48px;height:48px;border-radius:16px;border:0;background:var(--coral);color:#fff;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(255,107,87,.8)}
+.addbar button svg{width:26px;height:26px}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.sugg::-webkit-scrollbar{display:none}
+.sugg button{flex:none;border:0;background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:800;box-shadow:0 1px 0 var(--line);display:flex;gap:6px;align-items:center}
+.sugg button b{color:var(--coral);font-weight:900}
+.prog{display:flex;align-items:center;gap:12px;margin:10px 2px 2px;font-weight:800;color:var(--soft);font-size:14px}
+.prog .bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .3s}
+.aisle{display:flex;align-items:center;gap:8px;margin:18px 6px 8px;font-weight:900;color:var(--soft);font-size:15px}
+.aisle .e{font-size:18px}
+.aisle .c{margin-left:auto;font-size:13px}
+.items{overflow:hidden}
+.swr{position:relative;border-bottom:1px solid var(--line)}
+.swr.sw{background:var(--coral)}.swr:not(.sw) .swdel{display:none}
+.swr:last-child{border-bottom:0}
+.swdel{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#fff;font-weight:900;display:flex;gap:6px;align-items:center}
+.swdel svg{width:20px;height:20px}
+.it{position:relative;display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--card);padding:10px 16px;min-height:60px;text-align:left;touch-action:pan-y;transition:transform .2s ease;user-select:none;-webkit-user-select:none}
+.box{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid light-dark(#cfc8bc,#3a4c45);display:grid;place-items:center;color:#fff;transition:background .15s,border-color .15s,transform .15s}
+.box svg{width:18px;height:18px;opacity:0}
+.it.done .box{background:var(--pine);border-color:var(--pine)}
+.it.done .box svg{opacity:1}
+.it:active .box{transform:scale(.88)}
+.it .n{flex:1;font-size:18px;font-weight:800;line-height:1.25}
+.it.done .n{text-decoration:line-through;text-decoration-thickness:2px;color:var(--soft)}
+.qty{flex:none;font-size:14px;font-weight:800;background:rgba(255,194,61,.32);border-radius:99px;padding:3px 10px}
+.it.done .qty{background:var(--bg);color:var(--soft)}
+.it.fresh{animation:fresh 2.2s ease}
+@keyframes fresh{0%,30%{background:rgba(255,194,61,.45)}100%{background:var(--card)}}
+.it.wait{opacity:.6}
+.done-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 6px 8px}
+.done-head h3{font-size:16px;font-weight:900;color:var(--soft)}
+.done-head button{border:0;background:none;color:var(--coral);font-weight:900;padding:10px 0;min-height:44px}
+.hint{text-align:center;font-size:13px;color:var(--soft);margin:14px 0}
+nav.tabs button{position:relative}
+.badge{position:absolute;top:4px;left:calc(50% + 10px);min-width:20px;height:20px;border-radius:10px;padding:0 6px;background:var(--coral);color:#fff;font-size:12px;font-weight:900;line-height:20px;text-align:center}
+.badge:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -210,11 +255,19 @@ label.f{display:block;font-weight:800;font-size:14px;color:var(--soft);margin:14
 
 <!-- EINKAUF -->
 <section class="view" id="v-einkauf">
-  <div class="mhead"><h1>Einkauf</h1></div>
-  <div class="pad"><div class="card soon">
-    <svg viewBox="0 0 180 120" aria-hidden="true"><ellipse cx="90" cy="108" rx="62" ry="8" fill="var(--line)"/><path d="M40 40 H140 L128 100 H52Z" fill="var(--sun)"/><path d="M40 40 H140 L137 54 H43Z" fill="#e6a91f"/><path d="M62 40 Q90 0 118 40" fill="none" stroke="var(--pine)" stroke-width="7" stroke-linecap="round"/><circle cx="70" cy="28" r="12" fill="var(--coral)"/><path d="M96 14 q10 -8 16 4 q-10 8 -16 -4z" fill="#5f9e78"/></svg>
-    <h2>Gemeinsame Einkaufsliste</h2><p class="note">Kommt in Schritt 2: eine Liste, die auf beiden Handys sofort gleich ist.</p>
-  </div></div>
+  <div class="mhead"><h1>Einkauf</h1><button class="sync" id="shop-sync" title="Jetzt abgleichen"><i></i><span>Nur auf diesem Handy</span></button></div>
+  <div class="shop-add">
+    <form class="addbar" id="shop-form" autocomplete="off">
+      <input id="shop-in" placeholder="Was fehlt? z. B. 2 l Milch" enterkeyhint="done" aria-label="Was fehlt?">
+      <button aria-label="Auf die Liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </form>
+    <div class="sugg" id="sugg"></div>
+  </div>
+  <div class="pad">
+    <div id="shop-prog"></div>
+    <div id="shop-list"></div>
+    <div id="shop-done"></div>
+  </div>
 </section>
 
 <!-- EINSTELLUNGEN -->
@@ -255,7 +308,7 @@ label.f{display:block;font-weight:800;font-size:14px;color:var(--soft);margin:14
 <nav class="tabs">
   <button data-go="heute" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Heute</button>
   <button data-go="kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
-  <button data-go="einkauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Einkauf</button>
+  <button data-go="einkauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Einkauf<span class="badge" id="shop-badge"></span></button>
   <button data-go="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Familie</button>
 </nav>
 
@@ -449,7 +502,8 @@ function render(){renderHeute();renderKal();$('#fam').innerHTML=people.map(p=>av
   $('#demo-box').style.display=DB===Local&&(Local.all()||[]).some(e=>e.demo)?'':'none'}
 
 function go(v){view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
-  $('#fab').style.display=v==='heute'||v==='kalender'?'':'none';scrollTo(0,0);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
+  $('#fab').style.display=v==='heute'||v==='kalender'?'':'none';scrollTo(0,0);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  if(v==='einkauf')shopLoad()}
 
 /* ---------- Formular ---------- */
 let editing=null,fcat='sonst',fwho=[];
@@ -507,6 +561,147 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB===G)lo
 setInterval(()=>{if(!document.hidden&&DB===G)load()},120000);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['heute','kalender','einkauf','mehr'].includes(v))go(v)});
 
+/* ---------- Einkaufsliste ---------- */
+// Jeder Eintrag ist ein unsichtbarer Termin im Familienkalender (1.1.2000, markiert mit typ=einkauf).
+// So teilen beide Handys die Liste über denselben Google Kalender, ganz ohne eigenen Server.
+const AISLES=[
+ {id:'obst',n:'Obst & Gemüse',e:'🥕',kw:/apfel|äpfel|banane|birne|orange|mandarine|clementine|zitrone|limette|traube|beere|kiwi|mango|ananas|melone|pfirsich|nektarine|pflaume|obst|gemüse|salat|gurke|tomate|paprika|karotte|möhre|zwiebel|knoblauch|kartoffel|brokkoli|blumenkohl|zucchini|aubergine|spinat|kohl|lauch|porree|pilz|champignon|avocado|ingwer|kräuter|petersilie|schnittlauch|basilikum|radieschen|sellerie|kürbis|rucola|fenchel|spargel|rote bete/i},
+ {id:'brot',n:'Brot & Backwaren',e:'🥖',kw:/brot|brötchen|semmel|toast|baguette|brezel|breze|croissant|knäcke|zwieback|kuchen|laugen|wraps|tortilla/i},
+ {id:'kuehl',n:'Milch, Käse & Eier',e:'🧀',kw:/milch|käse|joghurt|jogurt|quark|butter|sahne|schmand|frischkäse|mozzarella|parmesan|gouda|feta|\beier?\b|skyr|kefir|pudding|margarine|aufstrich|creme fraiche|crème/i},
+ {id:'fleisch',n:'Fleisch, Wurst & Fisch',e:'🐟',kw:/fleisch|wurst|schinken|salami|hähnchen|huhn|hühner|pute|hack|rind|schwein|würstchen|wiener|lachs|fisch|thunfisch|garnelen|speck|tofu|aufschnitt/i},
+ {id:'vorrat',n:'Vorrat',e:'🍝',kw:/nudel|pasta|spaghetti|reis\b|mehl|zucker|salz|pfeffer|gewürz|\böl\b|olivenöl|essig|müsli|haferflocken|cornflakes|honig|marmelade|konfitüre|nutella|konserve|dose|tomatenmark|passata|linsen|bohnen|kichererbsen|brühe|senf|ketchup|mayo|soße|sauce|backpulver|hefe|nüsse|mandeln|kaffee|\btee\b|kakao|couscous|polenta|grieß|rosinen/i},
+ {id:'suess',n:'Süßes & Snacks',e:'🍫',kw:/schoko|keks|chips|gummibär|bonbon|süßigkeit|riegel|\beis\b|eiscreme|popcorn|salzstangen|cracker|waffel|lolli|fruchtgummi|reiswaffel/i},
+ {id:'getraenke',n:'Getränke',e:'🧃',kw:/wasser\b|mineralwasser|sprudel|saft|limo|cola|bier|wein|schorle|sirup|getränk|hafermilch|sojamilch|mandelmilch|hafer drink|haferdrink|eistee/i},
+ {id:'tk',n:'Tiefkühl',e:'🧊',kw:/\btk\b|tiefkühl|gefror|pizza|fischstäbchen|pommes|eiswürfel|erbsen/i},
+ {id:'drogerie',n:'Drogerie & Baby',e:'🧴',kw:/windel|feuchttücher|zahnpasta|zahnbürste|shampoo|duschgel|seife|creme|deo|taschentücher|klopapier|toilettenpapier|pflaster|tampon|binden|wattepads|rasier|spucktücher|babybrei|quetschie/i},
+ {id:'haushalt',n:'Haushalt',e:'🧽',kw:/spülmittel|waschmittel|müllbeutel|müllsäcke|küchenrolle|alufolie|frischhaltefolie|schwamm|reiniger|batterie|spülmaschine|\btabs\b|glühbirne|kerze|backpapier|servietten|weichspüler|gefrierbeutel|entkalker/i},
+ {id:'sonst',n:'Sonstiges',e:'🛒',kw:null}];
+// Reihenfolge der Erkennung: Spezielles zuerst (Hafermilch ist ein Getränk, Kartoffelchips ein Snack)
+const AMATCH=['tk','drogerie','haushalt','getraenke','suess','vorrat','fleisch','kuehl','brot','obst'];
+const aisle=id=>AISLES.find(a=>a.id===id)||AISLES[AISLES.length-1];
+const guessAisle=n=>AMATCH.find(id=>aisle(id).kw.test(n))||'sonst';
+const UNIT='x|×|kg|g|l|ml|liter|pack|packung|packungen|pkg|stück|stk|dose|dosen|flasche|flaschen|becher|bund|netz|glas|gläser|tüte|tüten|beutel|kiste|kasten|rolle|rollen|tafel|tafeln|paket|pakete';
+function parseItem(s){
+  s=s.trim().replace(/\s+/g,' ');if(!s)return null;
+  let m=s.match(new RegExp('^(\\d+(?:[.,]\\d+)?\\s*(?:'+UNIT+')?\\.?)\\s+(.+)$','i'))||s.match(new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?\\s*(?:'+UNIT+')?\\.?)$','i'));
+  let qty='',name=s;
+  if(m){if(/^\d/.test(m[1])){qty=m[1];name=m[2]}else{name=m[1];qty=m[2]}}
+  qty=qty.replace(/^(\d+)\s*(x|×)$/i,'$1×');
+  name=name.charAt(0).toUpperCase()+name.slice(1);
+  return{name,qty,aisle:guessAisle(name)};
+}
+const nkey=n=>n.trim().toLowerCase();
+
+const ShopLocal={
+  list(){let a=store.get('shop',null);if(a===null){const t=Date.now();a=[['Milch','2 l'],['Bananen',''],['Haferflocken',''],['Butter',''],['Feuchttücher',''],['Äpfel','1 kg']].map(([n,q],i)=>({id:'s'+i,name:n,qty:q,aisle:guessAisle(n),done:i===5?t:0,ct:t+i}));store.set('shop',a)}return Promise.resolve(a)},
+  async add(it){const a=await this.list();const x={...it,id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};a.push(x);store.set('shop',a);return x},
+  async update(it){const a=await this.list();const i=a.findIndex(x=>x.id===it.id);if(i>=0){a[i]={...it};store.set('shop',a)}},
+  async remove(it){store.set('shop',(await this.list()).filter(x=>x.id!==it.id))}
+};
+const ShopG={
+  base(){return 'calendars/'+encodeURIComponent(G.cal())+'/events'},
+  toApp(g){const p=g.extendedProperties?.shared||{};return{id:g.id,name:g.summary||'',qty:p.menge||'',aisle:p.rubrik||guessAisle(g.summary||''),done:+p.erledigt||0,ct:Date.parse(g.created)||0}},
+  toG(it){return{summary:it.name,description:'Eintrag der Einkaufsliste (Familien-App). Bitte hier nicht ändern.',
+    start:{date:'2000-01-01'},end:{date:'2000-01-02'},transparency:'transparent',reminders:{useDefault:false,overrides:[]},
+    extendedProperties:{shared:{typ:'einkauf',menge:it.qty||'',rubrik:it.aisle||'sonst',erledigt:it.done?String(it.done):''}}}},
+  async list(){
+    const r=await G.api(this.base()+'?sharedExtendedProperty='+encodeURIComponent('typ=einkauf')+'&timeMin=1999-12-30T00:00:00Z&timeMax=2000-01-04T00:00:00Z&maxResults=2500&fields='+encodeURIComponent('items(id,status,summary,created,extendedProperties)'));
+    return(r.items||[]).filter(x=>x.status!=='cancelled').map(x=>this.toApp(x));
+  },
+  async add(it){return{...it,id:(await G.api(this.base(),{method:'POST',body:JSON.stringify(this.toG(it))})).id}},
+  async update(it){const b=this.toG(it);await G.api(this.base()+'/'+it.id,{method:'PATCH',body:JSON.stringify({summary:b.summary,extendedProperties:b.extendedProperties})})},
+  async remove(it){try{await G.api(this.base()+'/'+it.id,{method:'DELETE'})}catch(e){if(!/404|410|deleted/i.test(e.message))throw e}}
+};
+const SDB=()=>DB===G?ShopG:ShopLocal;
+
+let shop=store.get(DB===G?'shopcache':'shop',[])||[],shopBusy=0,shopKnown=null,shopFresh=new Set(),shopMine=new Set();
+async function shopLoad(){
+  if(shopBusy)return;
+  if(DB===G)setShopSync('busy');
+  try{
+    const items=await SDB().list();if(shopBusy)return;
+    if(shopKnown)for(const x of items)if(!shopKnown.has(x.id)&&!shopMine.has(x.id))shopFresh.add(x.id);
+    shopKnown=new Set(items.map(x=>x.id));shop=items;if(DB===G)store.set('shopcache',shop);setShopSync('ok');
+  }catch(e){setShopSync('err')}
+  renderShop();
+}
+function setShopSync(s){const b=$('#shop-sync');b.className='sync '+s;
+  b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Gleiche ab…':s==='err'?'Offline':'Auf beiden Handys'}
+function shopReset(){shopKnown=null;shop=[];shopLoad()}
+async function mut(fn){shopBusy++;try{await fn()}catch(e){toast('Hat nicht geklappt. Bist du online?')}finally{shopBusy--}if(!shopBusy)shopLoad()}
+
+const hist=()=>store.get('shopHist',{});
+function remember(it){const h=hist(),k=nkey(it.name);h[k]={n:it.name,c:(h[k]?.c||0)+1,t:Date.now()};store.set('shopHist',h)}
+const BASICS=['Milch','Brot','Eier','Bananen','Butter','Käse','Joghurt','Äpfel','Nudeln','Gurke','Tomaten','Haferflocken'];
+function renderSugg(){
+  const q=nkey($('#shop-in').value),open=new Set(shop.filter(x=>!x.done).map(x=>nkey(x.name)));
+  const h=hist(),seen=new Set(),out=[];
+  const cand=[...Object.values(h).sort((a,b)=>b.c-a.c||b.t-a.t).map(x=>x.n),...BASICS];
+  for(const n of cand){const k=nkey(n);if(seen.has(k)||open.has(k))continue;seen.add(k);if(q&&!k.includes(q))continue;out.push(n);if(out.length>=12)break}
+  $('#sugg').innerHTML=out.map(n=>'<button type="button" data-add="'+esc(n)+'"><b>+</b>'+esc(n)+'</button>').join('');
+}
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+const row=it=>'<div class="swr"><span class="swdel">'+TRASH+'Löschen</span><button type="button" class="it'+(it.done?' done':'')+(shopFresh.has(it.id)?' fresh':'')+(String(it.id).startsWith('tmp')?' wait':'')+'" data-sid="'+esc(it.id)+'" aria-pressed="'+!!it.done+'"><span class="box">'+CHECK+'</span><span class="n">'+esc(it.name)+'</span>'+(it.qty?'<span class="qty">'+esc(it.qty)+'</span>':'')+'</button></div>';
+function renderShop(){
+  const open=shop.filter(x=>!x.done).sort((a,b)=>a.ct-b.ct),done=shop.filter(x=>x.done).sort((a,b)=>b.done-a.done);
+  $('#shop-badge').textContent=open.length||'';
+  let h='';
+  for(const a of AISLES){const its=open.filter(x=>aisle(x.aisle).id===a.id);if(!its.length)continue;
+    h+='<div class="aisle"><span class="e">'+a.e+'</span>'+a.n+'<span class="c">'+its.length+'</span></div><div class="card items">'+its.map(row).join('')+'</div>'}
+  if(!open.length)h='<div class="card soon"><svg viewBox="0 0 180 120" aria-hidden="true"><ellipse cx="90" cy="108" rx="62" ry="8" fill="var(--line)"/><path d="M40 40 H140 L128 100 H52Z" fill="var(--sun)"/><path d="M40 40 H140 L137 54 H43Z" fill="#e6a91f"/><path d="M62 40 Q90 0 118 40" fill="none" stroke="var(--pine)" stroke-width="7" stroke-linecap="round"/><circle cx="70" cy="28" r="12" fill="var(--coral)"/><path d="M96 14 q10 -8 16 4 q-10 8 -16 -4z" fill="#5f9e78"/></svg><h2>'+(done.length?'Alles im Wagen!':'Alles da!')+'</h2><p class="note">'+(done.length?'Super, die Liste ist geschafft.':'Schreib oben auf, was fehlt. Mehreres geht mit Komma: Milch, Eier, Brot')+'</p></div>';
+  else h+='<p class="hint">Antippen zum Abhaken · nach links wischen zum Löschen</p>';
+  $('#shop-list').innerHTML=h;
+  const tot=open.length+done.length;
+  $('#shop-prog').innerHTML=done.length&&open.length?'<div class="prog"><span>'+done.length+' von '+tot+' im Wagen</span><span class="bar"><i style="width:'+Math.round(done.length/tot*100)+'%"></i></span></div>':'';
+  $('#shop-done').innerHTML=done.length?'<div class="done-head"><h3>Im Wagen ('+done.length+')</h3><button type="button" id="shop-clear">Wegräumen</button></div><div class="card items">'+done.map(row).join('')+'</div>':'';
+  renderSugg();
+  if(shopFresh.size)setTimeout(()=>shopFresh.clear(),2500);
+}
+function addText(txt){
+  const parts=txt.split(/[,;\n]+/).map(parseItem).filter(Boolean);if(!parts.length)return;
+  let dup=0;
+  mut(async()=>{
+    for(const p of parts){
+      const ex=shop.find(x=>nkey(x.name)===nkey(p.name));remember(p);
+      if(ex&&!ex.done){if(p.qty&&p.qty!==ex.qty){ex.qty=p.qty;renderShop();await SDB().update(ex)}else dup++;continue}
+      if(ex){ex.done=0;if(p.qty)ex.qty=p.qty;ex.ct=Date.now();renderShop();await SDB().update(ex);continue}
+      const tmp={...p,id:'tmp'+Math.random(),done:0,ct:Date.now()};shop.push(tmp);renderShop();
+      const real=await SDB().add({...p,done:0,ct:tmp.ct});shopMine.add(real.id);Object.assign(tmp,real);renderShop();
+    }
+    if(dup)toast(dup===1&&parts.length===1?'Steht schon auf der Liste':dup+' Sachen standen schon drauf');
+  });
+}
+$('#shop-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#shop-in').value;$('#shop-in').value='';addText(v);renderSugg();$('#shop-in').focus()});
+$('#shop-in').addEventListener('input',renderSugg);
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;addText(b.dataset.add);navigator.vibrate?.(10)});
+$('#shop-sync').addEventListener('click',()=>DB===G?shopLoad():go('mehr'));
+function toggle(it){it.done=it.done?0:Date.now();navigator.vibrate?.(12);renderShop();mut(()=>SDB().update(it))}
+function del(its,msg){
+  const ids=new Set(its.map(x=>x.id));shop=shop.filter(x=>!ids.has(x.id));renderShop();
+  mut(async()=>{for(const it of its)if(!String(it.id).startsWith('tmp'))await SDB().remove(it)});
+  toast(msg,()=>mut(async()=>{for(const it of its){const r=await SDB().add(it);shopMine.add(r.id)}}));
+}
+const shopV=$('#v-einkauf');
+shopV.addEventListener('click',e=>{
+  if(e.target.closest('#shop-clear')){const d=shop.filter(x=>x.done);del(d,d.length===1?'1 Sache weggeräumt':d.length+' Sachen weggeräumt');return}
+  const r=e.target.closest('.it');if(!r)return;
+  if(r.dataset.nc){delete r.dataset.nc;return}
+  const it=shop.find(x=>x.id===r.dataset.sid);if(it&&!String(it.id).startsWith('tmp'))toggle(it);
+});
+{let sw=null;
+ shopV.addEventListener('pointerdown',e=>{const r=e.target.closest('.it');sw=r?{r,x:e.clientX,y:e.clientY,dx:0,on:false}:null});
+ shopV.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+   if(!sw.on){if(Math.abs(dy)>12){sw=null;return}if(dx<-12&&Math.abs(dx)>Math.abs(dy)){sw.on=true;sw.r.parentElement.classList.add('sw');sw.r.style.transition='none';try{sw.r.setPointerCapture(e.pointerId)}catch(x){}}}
+   if(sw?.on){sw.dx=Math.min(0,dx);sw.r.style.transform='translateX('+sw.dx+'px)'}});
+ const end=()=>{if(!sw)return;const{r,on,dx}=sw;sw=null;if(!on)return;r.dataset.nc=1;setTimeout(()=>delete r.dataset.nc,350);r.style.transition='';
+   if(dx<-90){r.style.transform='translateX(-110%)';const it=shop.find(x=>x.id===r.dataset.sid);if(it)setTimeout(()=>del([it],'„'+it.name+'“ gelöscht'),180)}else{r.style.transform='';setTimeout(()=>r.parentElement.classList.remove('sw'),220)}};
+ shopV.addEventListener('pointerup',end);shopV.addEventListener('pointercancel',()=>{if(sw){sw.r.style.transition='';sw.r.style.transform='';sw.r.parentElement.classList.remove('sw');sw=null}});
+}
+setInterval(()=>{if(!document.hidden&&DB===G&&(view==='einkauf'))shopLoad()},5000);
+setInterval(()=>{if(!document.hidden&&DB===G&&view!=='einkauf')shopLoad()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB===G)shopLoad()});
+
 /* ---------- Einstellungen ---------- */
 function renderPeople(){$('#people').innerHTML=people.map((p,i)=>'<div class="person"><label class="av ph" style="background:'+esc(p.c)+'" title="Foto wählen">'+(p.img?'<img alt="" src="'+p.img+'">':esc((p.n||'?')[0]))+'<input type="file" accept="image/*" data-ph="'+i+'" aria-label="Foto für '+esc(p.n)+'"></label><input type="color" value="'+esc(p.c)+'" data-i="'+i+'" aria-label="Farbe"><input class="inp" value="'+esc(p.n)+'" data-i="'+i+'" id="pn'+i+'" aria-label="Name"><button class="round" data-rm="'+i+'" aria-label="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')}
 $('#people').addEventListener('change',e=>{if(e.target.dataset.ph!=null){const i=+e.target.dataset.ph,f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);people[i].img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(im.src);store.set('people',people);renderPeople();render();toast('Foto gespeichert')};im.src=URL.createObjectURL(f);return}
@@ -522,10 +717,10 @@ async function showCals(){
 }
 $('#g-connect').addEventListener('click',async()=>{
   const cid=$('#cid').value.trim();if(!cid){toast('Bitte zuerst die Client-ID eintragen');return}
-  store.set('cid',cid);try{await G.auth(true);DB=G;await showCals();load()}catch(e){toast('Anmeldung hat nicht geklappt')}
+  store.set('cid',cid);try{await G.auth(true);DB=G;await showCals();load();shopReset()}catch(e){toast('Anmeldung hat nicht geklappt')}
 });
-$('#calsel').addEventListener('change',e=>{store.set('cal',e.target.value);load();toast('Familienkalender gewählt')});
-$('#g-off').addEventListener('click',()=>{store.set('gOn',false);G.token=null;DB=Local;$('#g-setup').style.display='';$('#g-connect').style.display='';$('#g-cal').style.display='none';load()});
+$('#calsel').addEventListener('change',e=>{store.set('cal',e.target.value);load();shopReset();toast('Familienkalender gewählt')});
+$('#g-off').addEventListener('click',()=>{store.set('gOn',false);G.token=null;DB=Local;$('#g-setup').style.display='';$('#g-connect').style.display='';$('#g-cal').style.display='none';load();shopReset()});
 if(DB===G)showCals();
 
 renderPeople();
