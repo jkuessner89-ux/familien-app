@@ -76,7 +76,10 @@ main{max-width:760px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inse
 .ev .t{font-weight:800;font-size:17px;line-height:1.25}
 .ev .m{color:var(--soft);font-size:14px;font-weight:600}
 .ev .w{margin-left:auto;display:flex;gap:4px;flex:none}
-.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.fam{display:flex;margin-top:10px}.fam .av{width:44px;height:44px;font-size:17px;border:3px solid #fff;margin-right:-10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.ph{position:relative;width:52px;height:52px;font-size:20px;cursor:pointer}.ph input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .empty{padding:22px;text-align:center;color:var(--soft)}
 .empty svg{width:120px;height:80px;display:block;margin:0 auto 6px}
 
@@ -176,7 +179,7 @@ label.f{display:block;font-weight:800;font-size:14px;color:var(--soft);margin:14
         <rect x="10" y="10" width="8" height="12" rx="2" fill="var(--pine)"/>
       </g>
     </svg>
-    <div class="txt"><div class="hi" id="greet">Guten Morgen</div><h1 id="today-h"></h1></div>
+    <div class="txt"><div class="hi" id="greet">Guten Morgen</div><h1 id="today-h"></h1><div class="fam" id="fam"></div></div>
     <button class="sync" id="sync" title="Synchronisieren"><i></i><span>Nur auf diesem Handy</span></button>
   </div>
   <div class="pad">
@@ -234,7 +237,7 @@ label.f{display:block;font-weight:800;font-size:14px;color:var(--soft);margin:14
     </div>
     <div class="card set">
       <h3>Familie</h3>
-      <p>Wer kann bei einem Termin dabei sein?</p>
+      <p>Wer kann bei einem Termin dabei sein? Tippe auf den Kreis, um ein Foto zu wählen. Fotos bleiben nur auf diesem Handy.</p>
       <div class="people" id="people"></div>
       <div class="btns"><button class="btn ghost" id="addp">Person hinzufügen</button></div>
     </div>
@@ -312,6 +315,7 @@ const icon=c=>'<span class="ic" style="background:'+c.color+'"><svg viewBox="0 0
 
 let people=store.get('people',[{n:'Papa',c:'#17453b'},{n:'Mama',c:'#ff6b57'},{n:'Kinder',c:'#e89b00'}]);
 const pcol=n=>(people.find(p=>p.n===n)||{c:'#7d8590'}).c;
+const av=(n,cls='')=>{const p=people.find(x=>x.n===n)||{n,c:'#7d8590'};return '<span class="av '+cls+'" style="background:'+esc(p.c)+'" title="'+esc(p.n)+'">'+(p.img&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img)?'<img alt="" src="'+p.img+'">':esc((p.n||'?')[0]))+'</span>'};
 
 /* ---------- Datenspeicher: lokal oder Google ---------- */
 // Termin: {id,title,cat,allDay,start,end(inkl.),time,yearly,who[],note,seriesId}
@@ -412,7 +416,7 @@ function evRow(e,ds){
   const c=cat(e.cat);let m=e.allDay?'Ganztägig':e.time+' Uhr';
   if(e.allDay&&e.end&&e.end!==e.start){const s=parse(e.start),en=parse(e.end);m=s.getDate()+'.'+(s.getMonth()+1)+'. bis '+en.getDate()+'.'+(en.getMonth()+1)+'.'}
   if(e.note)m+=' · '+e.note;
-  const who=(e.who||[]).map(n=>'<span class="av" style="background:'+esc(pcol(n))+'" title="'+esc(n)+'">'+esc(n[0]||'?')+'</span>').join('');
+  const who=(e.who||[]).map(n=>av(n)).join('');
   return '<button class="ev" data-id="'+esc(e.id)+'" data-d="'+esc(ds)+'">'+icon(c)+'<div><div class="t">'+esc(e.title)+'</div><div class="m">'+esc(m)+'</div></div><div class="w">'+who+'</div></button>';
 }
 const emptyArt='<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M0 70 Q60 40 120 66 V80 H0Z" fill="var(--line)"/><path d="M40 64 l10 -32 l10 32z M60 62 l8 -22 l8 22z" fill="#5f9e78"/><circle cx="92" cy="26" r="10" fill="var(--sun)"/></svg>';
@@ -441,7 +445,7 @@ function renderKal(){
   const ev=onDay(sds);
   $('#daylist').innerHTML=ev.map(e=>evRow(e,sds)).join('')||'<div class="card empty">Nichts geplant. Tippe auf Plus, um etwas einzutragen.</div>';
 }
-function render(){renderHeute();renderKal();
+function render(){renderHeute();renderKal();$('#fam').innerHTML=people.map(p=>av(p.n)).join('');
   $('#demo-box').style.display=DB===Local&&(Local.all()||[]).some(e=>e.demo)?'':'none'}
 
 function go(v){view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
@@ -504,8 +508,9 @@ setInterval(()=>{if(!document.hidden&&DB===G)load()},120000);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['heute','kalender','einkauf','mehr'].includes(v))go(v)});
 
 /* ---------- Einstellungen ---------- */
-function renderPeople(){$('#people').innerHTML=people.map((p,i)=>'<div class="person"><input type="color" value="'+esc(p.c)+'" data-i="'+i+'" aria-label="Farbe"><input class="inp" value="'+esc(p.n)+'" data-i="'+i+'" id="pn'+i+'" aria-label="Name"><button class="round" data-rm="'+i+'" aria-label="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')}
-$('#people').addEventListener('change',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;if(e.target.type==='color')people[i].c=e.target.value;else people[i].n=e.target.value.trim()||people[i].n;store.set('people',people);render()});
+function renderPeople(){$('#people').innerHTML=people.map((p,i)=>'<div class="person"><label class="av ph" style="background:'+esc(p.c)+'" title="Foto wählen">'+(p.img?'<img alt="" src="'+p.img+'">':esc((p.n||'?')[0]))+'<input type="file" accept="image/*" data-ph="'+i+'" aria-label="Foto für '+esc(p.n)+'"></label><input type="color" value="'+esc(p.c)+'" data-i="'+i+'" aria-label="Farbe"><input class="inp" value="'+esc(p.n)+'" data-i="'+i+'" id="pn'+i+'" aria-label="Name"><button class="round" data-rm="'+i+'" aria-label="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')}
+$('#people').addEventListener('change',e=>{if(e.target.dataset.ph!=null){const i=+e.target.dataset.ph,f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);people[i].img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(im.src);store.set('people',people);renderPeople();render();toast('Foto gespeichert')};im.src=URL.createObjectURL(f);return}
+  const i=+e.target.dataset.i;if(isNaN(i))return;if(e.target.type==='color')people[i].c=e.target.value;else people[i].n=e.target.value.trim()||people[i].n;store.set('people',people);render()});
 $('#people').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;people.splice(+b.dataset.rm,1);store.set('people',people);renderPeople();render()});
 $('#addp').addEventListener('click',()=>{people.push({n:'Neu',c:'#2f7ef6'});store.set('people',people);renderPeople();$('#pn'+(people.length-1)).select()});
 $('#cleardemo').addEventListener('click',()=>{store.set('events',(Local.all()||[]).filter(e=>!e.demo));load();toast('Beispiele entfernt')});
