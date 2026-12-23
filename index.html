@@ -299,10 +299,6 @@ nav.tabs button{position:relative}
     <div class="card set">
       <h3>Google Kalender verbinden</h3>
       <p id="g-status">Termine werden im gemeinsamen Google Kalender gespeichert. So sehen beide Handys sofort dasselbe, auch in der normalen Kalender-App.</p>
-      <div id="g-setup">
-        <label class="f" for="cid">Google Client-ID (einmalig, Anleitung im Projekt)</label>
-        <input class="inp" id="cid" placeholder="…apps.googleusercontent.com" autocomplete="off">
-      </div>
       <div class="btns"><button class="btn" id="g-connect">Mit Google anmelden</button></div>
       <div id="g-cal" style="display:none">
         <label class="f" for="calsel">Welcher Kalender ist der Familienkalender?</label>
@@ -440,13 +436,13 @@ const Local={
 
 const G={
   name:'google',token:null,exp:0,client:null,
-  cid(){return store.get('cid','')},cal(){return store.get('cal','primary')},
+  cid:'27346532160-0pp5bf59jrldsmehtv3e3ji2ht4e51jk.apps.googleusercontent.com',cal(){return store.get('cal','primary')},
   api(path,opt={}){return this.auth().then(()=>fetch('https://www.googleapis.com/calendar/v3/'+path,{...opt,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}})).then(async r=>{if(r.status===401){this.token=null;throw new Error('auth')}if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json()})},
   loadGis(){return window.google?.accounts?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('Google nicht erreichbar'));document.head.appendChild(s)})},
   auth(interactive){
     if(this.token&&Date.now()<this.exp-60000)return Promise.resolve();
     return this.loadGis().then(()=>new Promise((ok,no)=>{
-      this.client=google.accounts.oauth2.initTokenClient({client_id:this.cid(),scope:'https://www.googleapis.com/auth/calendar',
+      this.client=google.accounts.oauth2.initTokenClient({client_id:this.cid,scope:'https://www.googleapis.com/auth/calendar',
         callback:r=>{if(r.error)return no(new Error(r.error));this.token=r.access_token;this.exp=Date.now()+r.expires_in*1000;store.set('gOn',true);ok()},
         error_callback:e=>no(new Error(e.type||'popup'))});
       this.client.requestAccessToken({prompt:interactive?'consent':''});
@@ -480,7 +476,7 @@ const G={
   async remove(e){return this.api('calendars/'+encodeURIComponent(this.cal())+'/events/'+(e.seriesId||e.id),{method:'DELETE'})},
   async calendars(){const r=await this.api('users/me/calendarList?minAccessRole=writer');return r.items}
 };
-let DB=store.get('gOn',false)&&G.cid()?G:Local;
+let DB=store.get('gOn',false)?G:Local;
 
 /* Beispieltermine für den ersten Start */
 if(DB===Local&&Local.all()===null){
@@ -947,18 +943,16 @@ $('#people').addEventListener('change',e=>{if(e.target.dataset.ph!=null){const i
 $('#people').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;people.splice(+b.dataset.rm,1);store.set('people',people);renderPeople();render()});
 $('#addp').addEventListener('click',()=>{people.push({n:'Neu',c:'#2f7ef6'});store.set('people',people);renderPeople();$('#pn'+(people.length-1)).select()});
 $('#cleardemo').addEventListener('click',()=>{store.set('events',(Local.all()||[]).filter(e=>!e.demo));load();toast('Beispiele entfernt')});
-$('#cid').value=G.cid();
 async function showCals(){
-  $('#g-setup').style.display='none';$('#g-connect').style.display='none';$('#g-cal').style.display='';
+  $('#g-connect').style.display='none';$('#g-cal').style.display='';
   $('#g-status').textContent='Verbunden. Neue Termine landen im gewählten Kalender und erscheinen auf beiden Handys.';
   try{const cs=await G.calendars();$('#calsel').innerHTML=cs.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===G.cal()||(G.cal()==='primary'&&c.primary)?' selected':'')+'>'+esc(c.summaryOverride||c.summary)+'</option>').join('')}catch(e){}
 }
 $('#g-connect').addEventListener('click',async()=>{
-  const cid=$('#cid').value.trim();if(!cid){toast('Bitte zuerst die Client-ID eintragen');return}
-  store.set('cid',cid);try{await G.auth(true);DB=G;await showCals();load();shopReset()}catch(e){toast('Anmeldung hat nicht geklappt')}
+  try{await G.auth(true);DB=G;await showCals();load();shopReset()}catch(e){toast('Anmeldung hat nicht geklappt')}
 });
 $('#calsel').addEventListener('change',e=>{store.set('cal',e.target.value);load();shopReset();toast('Familienkalender gewählt')});
-$('#g-off').addEventListener('click',()=>{store.set('gOn',false);G.token=null;DB=Local;$('#g-setup').style.display='';$('#g-connect').style.display='';$('#g-cal').style.display='none';load();shopReset()});
+$('#g-off').addEventListener('click',()=>{store.set('gOn',false);G.token=null;DB=Local;$('#g-connect').style.display='';$('#g-cal').style.display='none';load();shopReset()});
 if(DB===G)showCals();
 
 renderPeople();renderMset();
