@@ -57,15 +57,41 @@ main{max-width:760px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inse
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sec a,:root:not([data-theme=light]) .link{color:var(--sun)}}
 .card{background:var(--card);border-radius:22px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(23,69,59,.35)}
 
-/* Morning */
-.morning{margin-top:-34px;position:relative;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 16px;align-items:center}
+/* Morgen-Übersicht */
+.morning{margin-top:-34px;position:relative;padding:14px}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:16px;padding:4px}
+.seg button{flex:1;border:0;background:none;border-radius:13px;min-height:44px;font-weight:800;color:var(--soft)}
+.seg button.on{background:var(--pine);color:#fff}
+.kid{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:10px 4px;min-height:68px;border-bottom:1px solid var(--line)}
+.kid .av{width:44px;height:44px;font-size:18px}
+.kid .k{font-size:14px;font-weight:700;color:var(--soft);line-height:1.3}
+.kid .p{font-size:21px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.kid .p.none{color:var(--soft);font-size:18px}
+.kid .go{margin-left:auto;font-size:30px;line-height:1;flex:none}
+.wx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:14px 4px 4px;align-items:center}
 .temp{font-size:42px;font-weight:900;line-height:1}
-.layers{display:flex;gap:6px;margin-top:6px}
-.layers b{height:10px;width:28px;border-radius:6px;background:var(--sun)}
+.layers{display:flex;gap:5px;margin-top:8px}
+.layers b{height:10px;width:20px;border-radius:6px;background:var(--sun)}
 .layers b.off{background:var(--line)}
-.morning p{margin:0;color:var(--soft)}
-.morning strong{color:var(--ink)}
-.tag{display:inline-block;font-size:13px;font-weight:800;color:var(--soft);background:var(--bg);border-radius:99px;padding:2px 10px}
+.wx p{margin:2px 0 0;color:var(--soft);line-height:1.35}
+.wx strong{font-size:19px;font-weight:900;line-height:1.2}
+.wx .full{grid-column:1/-1}
+.extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.extras span{font-size:14px;font-weight:800;background:rgba(255,194,61,.28);border-radius:99px;padding:5px 12px}
+.warn{margin-top:10px;border-radius:14px;padding:10px 14px;font-weight:800;background:rgba(255,107,87,.18)}
+.src{font-size:12px;color:var(--soft);margin-top:10px}.src a{color:inherit}
+.setup{padding:16px 4px 6px}.setup p{margin:4px 0 12px;color:var(--soft)}.setup .btn{width:100%}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.places button{border:2px solid var(--line);background:var(--bg);border-radius:18px;min-height:64px;padding:8px 12px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;text-align:left;overflow-wrap:anywhere}
+.places button.on{border-color:var(--pine);background:rgba(255,194,61,.28)}
+.places button span{font-size:26px;line-height:1}
+.inline{display:flex;gap:8px}.inline .btn{flex:none;padding:0 18px;min-height:48px}
+.wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 20px}
+.wk button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 0;min-height:76px;font-size:12px;font-weight:800;line-height:1.2;overflow:hidden}
+.wk button b{display:block;font-size:14px;color:var(--soft)}.wk button span{display:block;font-size:22px;line-height:1.3}
+.wk button em{display:block;font-size:11px;letter-spacing:-.02em;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 4px;min-height:48px;font-weight:800}
+.hits small{color:var(--soft);font-weight:600}
 
 /* Event rows */
 .day{margin:16px 0 6px;font-weight:900;font-size:15px;color:var(--soft)}
@@ -228,11 +254,7 @@ nav.tabs button{position:relative}
     <button class="sync" id="sync" title="Synchronisieren"><i></i><span>Nur auf diesem Handy</span></button>
   </div>
   <div class="pad">
-    <div class="card morning">
-      <div><div class="temp">3°</div><div class="layers" aria-label="3 von 4 Schichten"><b></b><b></b><b></b><b class="off"></b></div></div>
-      <div><strong>3 Schichten anziehen</strong><p>Wollunterhemd, Fleece, Matschjacke. Vormittags Nieselregen.</p></div>
-      <div style="grid-column:1/-1"><span class="tag">Vorschau: Wetter und Bringziele kommen in Schritt 4</span></div>
-    </div>
+    <div class="card morning" id="morning"></div>
     <div class="sec"><h2>Diese Woche</h2><a href="#kalender" data-go="kalender">Kalender</a></div>
     <div id="week"></div>
     <div class="sec"><h2>Bald Geburtstag</h2></div>
@@ -288,6 +310,19 @@ nav.tabs button{position:relative}
         <div class="btns"><button class="btn ghost" id="g-off">Abmelden</button></div>
       </div>
     </div>
+    <div class="card set" id="mset">
+      <h3>Morgen-Übersicht</h3>
+      <p>Wohin müssen die Kinder, und was ziehen sie an? Das gilt für beide Handys, sobald der Google Kalender verbunden ist.</p>
+      <label class="f" for="kid-new">Kinder und ihre Woche</label>
+      <div id="kids"></div>
+      <form class="inline" id="kid-form" autocomplete="off"><input class="inp" id="kid-new" placeholder="Name des Kindes" maxlength="30"><button class="btn">Dazu</button></form>
+      <label class="f" for="ort-in">Ort für das Wetter</label>
+      <p id="ort-now"></p>
+      <form class="inline" id="ort-form" autocomplete="off"><input class="inp" id="ort-in" placeholder="Ort oder Postleitzahl" enterkeyhint="search"><button class="btn">Suchen</button></form>
+      <div class="hits" id="ort-hits" aria-live="polite"></div>
+      <button type="button" class="link" id="ort-gps">Standort dieses Handys nehmen</button>
+      <p class="note">Die Empfehlung ist ein Richtwert für Kinder, die den ganzen Vormittag draußen spielen.</p>
+    </div>
     <div class="card set">
       <h3>Familie</h3>
       <p>Wer kann bei einem Termin dabei sein? Tippe auf den Kreis, um ein Foto zu wählen. Fotos bleiben nur auf diesem Handy.</p>
@@ -332,6 +367,16 @@ nav.tabs button{position:relative}
   <textarea class="inp" id="f-note" rows="2" placeholder="z. B. Impfpass mitnehmen"></textarea>
   <div class="btns"><button type="button" class="btn del" id="f-del">Löschen</button><button type="button" class="btn ghost" id="f-cancel">Abbrechen</button><button class="btn" id="f-save">Speichern</button></div>
 </form>
+<div class="sheet" id="msheet" role="dialog" aria-labelledby="ms-title">
+  <div class="grab"></div>
+  <h2 id="ms-title"></h2>
+  <div class="chips" id="ms-scope"></div>
+  <label class="f">Tippe auf den Ort</label>
+  <div class="places" id="ms-places"></div>
+  <label class="f" for="ms-other">Woanders hin</label>
+  <form class="inline" id="ms-form" autocomplete="off"><input class="inp" id="ms-other" placeholder="z. B. Turnhalle" maxlength="40"><button class="btn">Nehmen</button></form>
+  <div class="btns"><button type="button" class="btn ghost" id="ms-cancel">Abbrechen</button></div>
+</div>
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">Rückgängig</button></div>
 
 <script>
@@ -458,7 +503,7 @@ async function load(){
   setSync('busy');
   try{cache=await DB.list(from,to);range={from,to};if(DB===G)store.set('gcache',cache);setSync('ok')}
   catch(e){if(DB===G){cache=store.get('gcache',[]);setSync('err')}}
-  render();
+  render();mLoad();
 }
 function setSync(s){const b=$('#sync');b.className='sync '+s;
   b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Synchronisiere…':s==='err'?'Offline':'Synchronisiert'}
@@ -498,7 +543,7 @@ function renderKal(){
   const ev=onDay(sds);
   $('#daylist').innerHTML=ev.map(e=>evRow(e,sds)).join('')||'<div class="card empty">Nichts geplant. Tippe auf Plus, um etwas einzutragen.</div>';
 }
-function render(){renderHeute();renderKal();$('#fam').innerHTML=people.map(p=>av(p.n)).join('');
+function render(){renderHeute();renderMorning();renderKal();$('#fam').innerHTML=people.map(p=>av(p.n)).join('');
   $('#demo-box').style.display=DB===Local&&(Local.all()||[]).some(e=>e.demo)?'':'none'}
 
 function go(v){view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
@@ -522,7 +567,7 @@ function openSheet(e,dateStr){
   $('#f-del').style.display=e?'':'none';chips();
   $('#scrim').classList.add('on');$('#sheet').classList.add('on');if(!e)setTimeout(()=>$('#f-title').focus(),250);
 }
-function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on')}
+function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');$('#msheet').classList.remove('on')}
 let lastTitleGuess=true;
 $('#f-title').addEventListener('input',()=>{if(editing||!lastTitleGuess)return;const g=guessCat($('#f-title').value);if(g!=='sonst'){fcat=g;if(g==='geburtstag'||g==='urlaub')$('#f-allday').checked=true;if(g==='geburtstag')$('#f-yearly').checked=true;chips()}});
 $('#f-cats').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;lastTitleGuess=false;fcat=b.dataset.c;
@@ -702,6 +747,199 @@ setInterval(()=>{if(!document.hidden&&DB===G&&(view==='einkauf'))shopLoad()},500
 setInterval(()=>{if(!document.hidden&&DB===G&&view!=='einkauf')shopLoad()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB===G)shopLoad()});
 
+/* ---------- Morgen-Übersicht ---------- */
+// Bringplan und Wetterort liegen in einem einzigen unsichtbaren Termin im Familienkalender (1.1.2000, typ=morgen).
+// Jede Angabe hat einen eigenen Schlüssel, damit sich Änderungen von zwei Handys nicht überschreiben:
+//   ort = {n,lat,lon} · kinder = [{id,n}] · w.<Kind> = {1..5: Ziel} · x.<Datum>.<Kind> = Ziel nur an diesem Tag
+const MorgenG={
+  id:'familienappmorgen1',
+  url(){return 'calendars/'+encodeURIComponent(G.cal())+'/events'},
+  async load(){
+    try{const g=await G.api(this.url()+'/'+this.id);if(g.status==='cancelled')return null;
+      const p={...(g.extendedProperties?.shared||{})};delete p.typ;return p}
+    catch(e){if(/"code":\s*(404|410)/.test(e.message))return null;throw e}
+  },
+  patch(ch){return G.api(this.url()+'/'+this.id,{method:'PATCH',body:JSON.stringify({status:'confirmed',extendedProperties:{shared:{typ:'morgen',...ch}}})})},
+  async save(ch,all){
+    try{await this.patch(ch)}catch(e){
+      if(!/"code":\s*(404|410)/.test(e.message))throw e;
+      try{await G.api(this.url(),{method:'POST',body:JSON.stringify({id:this.id,summary:'Morgen-Übersicht',description:'Einstellungen der Familien-App. Bitte nicht löschen.',
+        start:{date:'2000-01-01'},end:{date:'2000-01-02'},transparency:'transparent',reminders:{useDefault:false,overrides:[]},extendedProperties:{shared:{typ:'morgen',...all}}})})}
+      catch(e2){if(!/"code":\s*409/.test(e2.message))throw e2;await this.patch(ch)}
+    }
+  }
+};
+let conf=store.get('morgen',{})||{},confBusy=0,confRev=0,mPick=null,wx=store.get('wetter',null),wxBusy=false,wxErr=false;
+const cget=(k,f)=>{try{return conf[k]?JSON.parse(conf[k]):f}catch(e){return f}};
+const kids=()=>cget('kinder',[]);
+const KCOL=['#e89b00','#13a3a3','#8a5bd6','#2f7ef6','#ff6b57'];
+const kidAv=(k,i)=>people.some(p=>p.n===k.n)?av(k.n):'<span class="av" style="background:'+KCOL[i%KCOL.length]+'">'+esc(k.n[0]||'?')+'</span>';
+function confApply(ch){confRev++;for(const[k,v]of Object.entries(ch))if(v==null)delete conf[k];else conf[k]=v;store.set('morgen',conf);renderMorning();renderMset()}
+async function confSave(ch){
+  const old={};for(const k in ch)old[k]=conf[k]??null;
+  confApply(ch);
+  if(DB!==G)return old;
+  const send={...ch},lim=ymd(addD(new Date(),-7));
+  for(const k in conf)if(k.startsWith('x.')&&k.slice(2,12)<lim)send[k]=null;
+  confBusy++;
+  try{await MorgenG.save(send,conf);return old}
+  catch(e){confApply(old);toast('Konnte nicht speichern. Bist du online?');return null}
+  finally{confBusy--}
+}
+async function mLoad(){
+  wxLoad();
+  if(DB!==G||confBusy)return;
+  confBusy++;const rev=confRev;let r;
+  try{r=await MorgenG.load();
+    if(r===null&&Object.keys(conf).length)await MorgenG.save(conf,conf);
+  }catch(e){return}finally{confBusy--}
+  if(r&&!confBusy&&rev===confRev){conf=r;store.set('morgen',conf);renderMorning();renderMset();wxLoad()}
+}
+
+/* Bundesweite Feiertage: da wird niemand gebracht */
+function holiday(ds){
+  const d=parse(ds),y=d.getFullYear(),fix={'01-01':'Neujahr','05-01':'Tag der Arbeit','10-03':'Tag der Deutschen Einheit','12-25':'1. Weihnachtstag','12-26':'2. Weihnachtstag'}[ds.slice(5)];
+  if(fix)return fix;
+  const a=y%19,b=Math.floor(y/100),c=y%100,g=Math.floor((8*b+13)/25),h=(19*a+b-Math.floor(b/4)-g+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+  const e=new Date(y,Math.floor(n/31)-1,n%31+1);
+  return{[ymd(addD(e,-2))]:'Karfreitag',[ymd(addD(e,1))]:'Ostermontag',[ymd(addD(e,39))]:'Christi Himmelfahrt',[ymd(addD(e,50))]:'Pfingstmontag'}[ds]||'';
+}
+const HOME='Zuhause',isHome=p=>/^(zu ?hause|daheim)$/i.test(p);
+const pIcon=p=>/wald/i.test(p)?'🌲':/kita|kiga|kindi|krippe|kindergarten/i.test(p)?'🧸':/schule|hort/i.test(p)?'🏫':/oma|opa/i.test(p)?'👵':isHome(p)?'🏠':'📍';
+function base(k,ds){
+  const wd=parse(ds).getDay(),f=holiday(ds);if(f)return{p:HOME,why:f};
+  const u=onDay(ds).find(e=>e.cat==='urlaub'&&e.allDay&&(!e.who.length||e.who.includes(k.n)||e.who.some(n=>/^kind/i.test(n))));
+  if(u)return{p:HOME,why:u.title};
+  if(wd===0||wd===6)return{p:HOME,why:'Wochenende'};
+  return{p:cget('w.'+k.id,{})[wd]||'',why:''};
+}
+const planFor=(k,ds)=>{const x=conf['x.'+ds+'.'+k.id];return x?{p:x,why:'nur an diesem Tag'}:base(k,ds)};
+
+/* Wetter: Open-Meteo, kostenlos und ohne Anmeldung */
+async function wxLoad(){
+  const o=cget('ort',null);if(!o||wxBusy)return;
+  const key=o.lat+','+o.lon;if(wx&&wx.key===key&&Date.now()-wx.t<1800000&&wx.t<=Date.now())return;
+  wxBusy=true;
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+o.lat+'&longitude='+o.lon+'&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_gusts_10m,uv_index&timezone=auto&forecast_days=3');
+    if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.hourly?.time)throw new Error('leer');
+    wx={key,t:Date.now(),h:j.hourly};wxErr=false;store.set('wetter',wx)}
+  catch(e){wxErr=true}
+  wxBusy=false;renderMorning();
+  const n=cget('ort',null);if(n&&n.lat+','+n.lon!==key)wxLoad();
+}
+function outfit(ds){
+  const o=cget('ort',null);if(!o||!wx||wx.key!==o.lat+','+o.lon)return null;
+  const now=new Date(),h=now.getHours();let a=8,b=13;
+  if(ds===ymd(now)&&h>8){a=h;if(h>=12)b=Math.min(24,Math.max(18,h+1))}
+  const ix=wx.h.time.map((t,i)=>[t,i]).filter(([t])=>t.slice(0,10)===ds&&+t.slice(11,13)>=a&&+t.slice(11,13)<b).map(x=>x[1]);
+  const val=n=>ix.map(i=>wx.h[n]?.[i]).filter(v=>v!=null);
+  const T=val('temperature_2m'),F=val('apparent_temperature');if(!T.length||!F.length)return null;
+  const mx=x=>x.length?Math.max(...x):0,f=Math.min(...F),sum=val('precipitation').reduce((s,v)=>s+v,0),prob=mx(val('precipitation_probability')),C=val('weather_code');
+  const snow=C.some(c=>(c>=71&&c<=77)||c===85||c===86),storm=C.some(c=>c>=95),ice=C.some(c=>[56,57,66,67].includes(c));
+  const wet=snow||(prob>=40&&sum>=.3)||sum>=1;
+  let n=f>=20?1:f>=12?2:f>=2?3:4;if(n===1&&wet)n=2;
+  const wear=n===1?['T-Shirt']:n===2?[f>=20?'T-Shirt':'Langarmshirt',wet?'Regenjacke':'dünne Jacke']
+    :n===3?[f<8?'Wollunterhemd':'Langarmshirt','Fleecejacke',wet?'Matschjacke':'winddichte Jacke']
+    :['Wollunterwäsche','Pullover','Fleecejacke',wet&&!snow?'gefütterte Matschsachen':'Schneeanzug'];
+  const ex=[];
+  if(wet&&n<4)ex.push('Matschhose','Gummistiefel');
+  if(f<8)ex.push('Mütze');if(f<5)ex.push('Handschuhe');if(n===4)ex.push('Winterstiefel','warme Socken');
+  if(mx(val('uv_index'))>=3)ex.push('Sonnencreme','Sonnenhut');
+  const gust=mx(val('wind_gusts_10m')),c=mx(C.filter(x=>x<50));
+  const sky=storm?'Gewitter möglich':snow?'Schnee':ice?'gefrierender Regen':wet?(sum<1?'leichter Regen':'Regen'):C.some(x=>x>=50)?'vereinzelte Tropfen möglich':c>=45?'neblig':c===3?'bewölkt':c===2?'teils sonnig':'sonnig';
+  const warn=ice?'Vorsicht, es kann glatt werden.':storm?'Gewitter möglich. Im Wald besonders aufpassen.':gust>=60?'Starke Böen bis '+Math.round(gust)+' km/h. Im Wald besonders aufpassen.':'';
+  return{n,wear,ex,sky,warn,a,b,lo:Math.round(Math.min(...T)),hi:Math.round(mx(T.map(x=>x+100))-100),feel:Math.round(f),warmer:n>1&&F[F.length-1]-f>=7};
+}
+function mDate(){const n=new Date(),tom=mPick==null?n.getHours()>=14:mPick;return{tom,ds:ymd(addD(n,tom?1:0))}}
+const minus=n=>String(n).replace('-','−');
+function renderMorning(){
+  const{tom,ds}=mDate(),ks=kids(),o=cget('ort',null);
+  let h='<div class="seg"><button type="button" data-md="0" aria-pressed="'+!tom+'"'+(tom?'':' class="on"')+'>Heute</button><button type="button" data-md="1" aria-pressed="'+tom+'"'+(tom?' class="on"':'')+'>Morgen</button></div>';
+  h+=ks.map((k,i)=>{const r=planFor(k,ds),home=isHome(r.p);
+    return '<button type="button" class="kid" data-kid="'+esc(k.id)+'">'+kidAv(k,i)+'<div><div class="k">'+esc(k.n)+(r.why?' · '+esc(r.why):'')+'</div><div class="p'+(r.p?'':' none')+'">'+(r.p?home?'bleibt zu Hause':esc(r.p):'Wohin? Antippen')+'</div></div><span class="go" aria-hidden="true">'+(r.p?pIcon(r.p):'❔')+'</span></button>'}).join('');
+  if(o){const w=outfit(ds);
+    if(w)h+='<div class="wx"><div><div class="temp">'+minus(w.lo)+'°</div><div class="layers" role="img" aria-label="'+w.n+' von 4 Schichten">'+[1,2,3,4].map(i=>'<b'+(i>w.n?' class="off"':'')+'></b>').join('')+'</div></div>'
+      +'<div><strong>'+(w.n===1?'1 Schicht reicht':w.n+' Schichten anziehen')+'</strong><p>'+w.wear.join(', ')+'</p></div>'
+      +'<div class="full">'+(w.ex.length?'<div class="extras">'+w.ex.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')
+      +'<p style="margin-top:10px">'+w.a+' bis '+w.b+' Uhr: '+w.sky+(w.hi!==w.lo?', bis '+minus(w.hi)+'°':'')+(w.feel<w.lo-1?', gefühlt '+minus(w.feel)+'°':'')+'.'+(w.warmer?' Später wird es deutlich wärmer, dann eine Schicht ausziehen.':'')+'</p>'
+      +(w.warn?'<div class="warn">'+w.warn+'</div>':'')
+      +'<div class="src">'+esc(o.n)+' · Wetter: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>'+(Date.now()-wx.t>7200000?' · Stand '+WD[new Date(wx.t).getDay()]+' '+pad(new Date(wx.t).getHours())+':'+pad(new Date(wx.t).getMinutes()):'')+'</div></div></div>';
+    else h+='<div class="setup"><p>'+(wxErr?'Das Wetter ist gerade nicht erreichbar. Ich versuche es gleich wieder.':'Wetter wird geladen…')+'</p></div>';
+  }
+  if(!ks.length||!o)h+='<div class="setup"><strong>'+(!ks.length&&!o?'Morgens alles auf einen Blick':!o?'Was ziehen sie an?':'Wohin müssen die Kinder?')+'</strong><p>'+(!ks.length&&!o?'Sieh sofort, wohin die Kinder müssen und wie viele Schichten sie brauchen.':!o?'Sag der App noch, für welchen Ort das Wetter gelten soll.':'Trag die Kinder ein, dann steht hier jeden Morgen ihr Ziel.')+'</p><button type="button" class="btn" data-mset>'+(!ks.length&&!o?'Einrichten':!o?'Ort wählen':'Kinder eintragen')+'</button></div>';
+  $('#morning').innerHTML=h;
+}
+
+/* Ort auswählen */
+let ms=null;
+function msDraw(){
+  const k=kids().find(x=>x.id===ms.kid),d=parse(ms.ds),wd=d.getDay(),we=wd===0||wd===6,sc=[];
+  if(!ms.set)sc.push(['x',ms.ds===ymd(new Date())?'Nur heute':'Nur '+WDL[wd]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.']);
+  if(!we)sc.push(['w','Jeden '+WDL[wd]],['a','Montag bis Freitag']);
+  $('#ms-title').textContent='Wohin geht '+k.n+'?';
+  $('#ms-scope').innerHTML=sc.map(([i,n])=>'<button type="button" class="chip'+(ms.sc===i?' on':'')+'" data-sc="'+i+'" aria-pressed="'+(ms.sc===i)+'" style="'+(ms.sc===i?'background:var(--pine)':'')+'">'+n+'</button>').join('');
+  const used=kids().flatMap(x=>Object.values(cget('w.'+x.id,{}))).concat(Object.keys(conf).filter(x=>x.startsWith('x.')).map(x=>conf[x]));
+  const cur=ms.set?cget('w.'+k.id,{})[wd]:planFor(k,ms.ds).p;
+  $('#ms-places').innerHTML=[...new Set(['Waldkindi','Kita','Schule','Oma & Opa',HOME,...used])].filter(Boolean).map(p=>'<button type="button" data-pl="'+esc(p)+'"'+(p===cur?' class="on"':'')+'><span aria-hidden="true">'+pIcon(p)+'</span>'+esc(p)+'</button>').join('');
+}
+function msOpen(kid,ds,set){
+  const wd=parse(ds).getDay(),empty=!Object.keys(cget('w.'+kid,{})).length;
+  ms={kid,ds,set,sc:empty&&wd>0&&wd<6?'a':set?'w':'x'};$('#ms-other').value='';msDraw();
+  $('#scrim').classList.add('on');$('#msheet').classList.add('on');
+}
+async function msTake(p){
+  p=p.trim();if(!p)return;const{kid,ds,sc}=ms,k=kids().find(x=>x.id===kid),xk='x.'+ds+'.'+kid,ch={};closeSheet();if(!k)return;
+  if(sc==='x')ch[xk]=base(k,ds).p===p?null:p;
+  else{const w=cget('w.'+kid,{});if(sc==='a')for(let i=1;i<6;i++)w[i]=p;else w[parse(ds).getDay()]=p;ch['w.'+kid]=JSON.stringify(w);if(!ms.set)ch[xk]=null}
+  const old=await confSave(ch);if(old)toast('Gemerkt',()=>confSave(old));
+}
+$('#ms-scope').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b){ms.sc=b.dataset.sc;msDraw()}});
+$('#ms-places').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)msTake(b.dataset.pl)});
+$('#ms-form').addEventListener('submit',e=>{e.preventDefault();msTake($('#ms-other').value)});
+$('#ms-cancel').addEventListener('click',closeSheet);
+$('#morning').addEventListener('click',e=>{
+  const d=e.target.closest('[data-md]'),k=e.target.closest('[data-kid]');
+  if(d){mPick=d.dataset.md==='1';renderMorning()}
+  else if(k)msOpen(k.dataset.kid,mDate().ds,false);
+  else if(e.target.closest('[data-mset]')){go('mehr');$('#mset').scrollIntoView()}
+});
+
+/* Einrichten: Kinder, Woche, Ort */
+function renderMset(){
+  const box=$('#kids'),o=cget('ort',null);
+  if(!box.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')box.innerHTML=kids().map((k,i)=>{const w=cget('w.'+k.id,{});
+    return '<div class="person">'+kidAv(k,i)+'<input class="inp" value="'+esc(k.n)+'" data-kn="'+esc(k.id)+'" maxlength="30" aria-label="Name"><button type="button" class="round" data-kx="'+esc(k.id)+'" aria-label="'+esc(k.n)+' entfernen">'+TRASH+'</button></div><div class="wk">'
+      +[1,2,3,4,5].map(d=>'<button type="button" data-wk="'+esc(k.id)+'" data-wd="'+d+'" aria-label="'+esc(k.n)+', '+WDL[d]+': '+esc(w[d]||'noch offen')+'"><b>'+WD[d]+'</b><span>'+(w[d]?pIcon(w[d]):'+')+'</span><em>'+esc(w[d]||'offen')+'</em></button>').join('')+'</div>'}).join('');
+  $('#ort-now').innerHTML=o?'Gerade eingestellt: <strong>'+esc(o.n)+'</strong>':'Noch kein Ort gewählt.';
+}
+$('#kid-form').addEventListener('submit',e=>{e.preventDefault();const n=$('#kid-new').value.trim();if(!n)return;$('#kid-new').value='';
+  confSave({kinder:JSON.stringify([...kids(),{id:Date.now().toString(36),n}])})});
+$('#kids').addEventListener('change',e=>{const id=e.target.dataset.kn,n=e.target.value.trim();if(!id)return;if(!n){e.target.value=kids().find(k=>k.id===id)?.n||'';return}
+  confSave({kinder:JSON.stringify(kids().map(k=>k.id===id?{...k,n}:k))})});
+$('#kids').addEventListener('click',async e=>{
+  const w=e.target.closest('[data-wk]'),x=e.target.closest('[data-kx]');
+  if(w){const t=new Date();msOpen(w.dataset.wk,ymd(addD(t,(+w.dataset.wd-t.getDay()+7)%7)),true)}
+  if(x){const id=x.dataset.kx,ch={kinder:JSON.stringify(kids().filter(k=>k.id!==id)),['w.'+id]:null};
+    for(const k in conf)if(k.startsWith('x.')&&k.endsWith('.'+id))ch[k]=null;
+    const old=await confSave(ch);if(old)toast('Entfernt',()=>confSave(old))}
+});
+async function setOrt(n,lat,lon){
+  $('#ort-hits').innerHTML='';$('#ort-in').value='';
+  // Auf rund 1 km gerundet: reicht fürs Wetter und verrät keine Adresse
+  if(await confSave({ort:JSON.stringify({n,lat:+(+lat).toFixed(2),lon:+(+lon).toFixed(2)})}))toast('Wetter für '+n);wxLoad();
+}
+$('#ort-form').addEventListener('submit',async e=>{e.preventDefault();const q=$('#ort-in').value.trim();if(q.length<2)return;
+  const box=$('#ort-hits');box.textContent='Suche…';
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=de&format=json&name='+encodeURIComponent(q));if(!r.ok)throw new Error(r.status);
+    const l=(await r.json()).results||[];
+    box.innerHTML=l.map(x=>'<button type="button" data-lat="'+esc(x.latitude)+'" data-lon="'+esc(x.longitude)+'" data-n="'+esc(x.name)+'">'+esc(x.name)+' <small>'+esc([x.admin3||x.admin2,x.admin1,x.country].filter(Boolean).join(', '))+'</small></button>').join('')||'Nichts gefunden. Versuch es mit dem nächstgrößeren Ort.'}
+  catch(x){box.textContent='Die Suche hat nicht geklappt. Bist du online?'}});
+$('#ort-hits').addEventListener('click',e=>{const b=e.target.closest('[data-lat]');if(b)setOrt(b.dataset.n,b.dataset.lat,b.dataset.lon)});
+$('#ort-gps').addEventListener('click',()=>{if(!navigator.geolocation){toast('Standort ist hier nicht verfügbar');return}
+  navigator.geolocation.getCurrentPosition(p=>setOrt('Mein Standort',p.coords.latitude,p.coords.longitude),()=>toast('Standort nicht freigegeben. Such den Ort einfach per Name.'),{timeout:15000,maximumAge:600000})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){mPick=null;renderMorning();wxLoad()}});
+setInterval(()=>{if(!document.hidden){renderMorning();wxLoad()}},300000);
+
 /* ---------- Einstellungen ---------- */
 function renderPeople(){$('#people').innerHTML=people.map((p,i)=>'<div class="person"><label class="av ph" style="background:'+esc(p.c)+'" title="Foto wählen">'+(p.img?'<img alt="" src="'+p.img+'">':esc((p.n||'?')[0]))+'<input type="file" accept="image/*" data-ph="'+i+'" aria-label="Foto für '+esc(p.n)+'"></label><input type="color" value="'+esc(p.c)+'" data-i="'+i+'" aria-label="Farbe"><input class="inp" value="'+esc(p.n)+'" data-i="'+i+'" id="pn'+i+'" aria-label="Name"><button class="round" data-rm="'+i+'" aria-label="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')}
 $('#people').addEventListener('change',e=>{if(e.target.dataset.ph!=null){const i=+e.target.dataset.ph,f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);people[i].img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(im.src);store.set('people',people);renderPeople();render();toast('Foto gespeichert')};im.src=URL.createObjectURL(f);return}
@@ -723,7 +961,7 @@ $('#calsel').addEventListener('change',e=>{store.set('cal',e.target.value);load(
 $('#g-off').addEventListener('click',()=>{store.set('gOn',false);G.token=null;DB=Local;$('#g-setup').style.display='';$('#g-connect').style.display='';$('#g-cal').style.display='none';load();shopReset()});
 if(DB===G)showCals();
 
-renderPeople();
+renderPeople();renderMset();
 const h0=location.hash.slice(1);go(['heute','kalender','einkauf','mehr'].includes(h0)?h0:'heute');
 render();load();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
