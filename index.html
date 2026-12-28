@@ -178,6 +178,8 @@ label.f{display:block;font-weight:800;font-size:14px;color:var(--soft);margin:14
 .soon svg{width:180px;height:120px}
 .soon h2{font-size:26px;font-weight:900;margin:8px 0}
 /* Einkauf */
+.where{margin:-4px 20px 8px;font-size:14px;color:var(--soft);font-weight:600}.where.warn{background:rgba(255,107,87,.14);color:var(--ink);border-radius:14px;padding:10px 14px;margin:0 16px 10px}
+.calid{font-size:13px;color:var(--soft);margin-top:6px;word-break:break-all}
 .mhead .sync{position:static;background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
 .shop-add{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 16px 8px}
 .addbar{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:20px;padding:6px 6px 6px 18px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(23,69,59,.35);border:2px solid transparent}
@@ -278,6 +280,7 @@ nav.tabs button{position:relative}
 <!-- EINKAUF -->
 <section class="view" id="v-einkauf">
   <div class="mhead"><h1>Einkauf</h1><button class="sync" id="shop-sync" title="Jetzt abgleichen"><i></i><span>Nur auf diesem Handy</span></button></div>
+  <p class="where" id="shop-where"></p>
   <div class="shop-add">
     <form class="addbar" id="shop-form" autocomplete="off">
       <input id="shop-in" placeholder="Was fehlt? z. B. 2 l Milch" enterkeyhint="done" aria-label="Was fehlt?">
@@ -303,6 +306,7 @@ nav.tabs button{position:relative}
       <div id="g-cal" style="display:none">
         <label class="f" for="calsel">Welcher Kalender ist der Familienkalender?</label>
         <select class="inp" id="calsel"></select>
+        <div class="calid" id="calid"></div>
         <div class="btns"><button class="btn ghost" id="g-off">Abmelden</button></div>
       </div>
     </div>
@@ -436,17 +440,23 @@ const Local={
 
 const G={
   name:'google',token:null,exp:0,client:null,
-  cid:'27346532160-0pp5bf59jrldsmehtv3e3ji2ht4e51jk.apps.googleusercontent.com',cal(){return store.get('cal','primary')},
-  api(path,opt={}){return this.auth().then(()=>fetch('https://www.googleapis.com/calendar/v3/'+path,{...opt,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}})).then(async r=>{if(r.status===401){this.token=null;throw new Error('auth')}if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json()})},
+  cid:'27346532160-0pp5bf59jrldsmehtv3e3ji2ht4e51jk.apps.googleusercontent.com',cal(){return store.get('cal','primary')},calName(){return store.get('calName','')},
+  api(path,opt={}){return this.auth().then(()=>fetch('https://www.googleapis.com/calendar/v3/'+path,{...opt,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'}})).then(async r=>{if(r.status===401){this.token=null;store.set('gtok',null);throw new Error('auth')}if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json()})},
   loadGis(){return window.google?.accounts?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('Google nicht erreichbar'));document.head.appendChild(s)})},
+  // Der Zugangsschlüssel gilt eine Stunde und wird gemerkt, damit ein Neustart der App kein neues Anmelden braucht.
+  // Ohne Fingertipp öffnen wir nie ein Google-Fenster (Android blockiert das, die Liste stünde sonst still).
+  needLogin:false,pending:null,
   auth(interactive){
+    if(!this.token){const t=store.get('gtok',null);if(t&&t.exp>Date.now()){this.token=t.token;this.exp=t.exp}}
     if(this.token&&Date.now()<this.exp-60000)return Promise.resolve();
-    return this.loadGis().then(()=>new Promise((ok,no)=>{
+    if(!interactive){this.needLogin=true;onNeedLogin();return Promise.reject(new Error('login'))}
+    if(this.pending)return this.pending;
+    return this.pending=this.loadGis().then(()=>new Promise((ok,no)=>{
       this.client=google.accounts.oauth2.initTokenClient({client_id:this.cid,scope:'https://www.googleapis.com/auth/calendar',
-        callback:r=>{if(r.error)return no(new Error(r.error));this.token=r.access_token;this.exp=Date.now()+r.expires_in*1000;store.set('gOn',true);ok()},
+        callback:r=>{if(r.error)return no(new Error(r.error));this.token=r.access_token;this.exp=Date.now()+r.expires_in*1000;store.set('gtok',{token:this.token,exp:this.exp});store.set('gOn',true);this.needLogin=false;ok()},
         error_callback:e=>no(new Error(e.type||'popup'))});
-      this.client.requestAccessToken({prompt:interactive?'consent':''});
-    }));
+      this.client.requestAccessToken({prompt:interactive==='consent'?'consent':''});
+    })).finally(()=>{this.pending=null});
   },
   toApp(g){
     const p=g.extendedProperties?.shared||{};const allDay=!!g.start.date;
@@ -502,6 +512,7 @@ async function load(){
   render();mLoad();
 }
 function setSync(s){const b=$('#sync');b.className='sync '+s;
+  if(DB===G&&G.needLogin&&s!=='busy'){b.className='sync err';b.querySelector('span').textContent='Neu verbinden';return}
   b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Synchronisiere…':s==='err'?'Offline':'Synchronisiert'}
 const onDay=ds=>cache.filter(e=>e.start<=ds&&(e.end||e.start)>=ds).sort((a,b)=>(a.allDay?'':'1'+a.time).localeCompare(b.allDay?'':'1'+b.time));
 
@@ -597,7 +608,7 @@ $('#prev').addEventListener('click',()=>shift(-1));$('#next').addEventListener('
 $('#totoday').addEventListener('click',()=>{sel=new Date();month=new Date(sel.getFullYear(),sel.getMonth(),1);load()});
 {let x0=null;$('#grid').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
  $('#grid').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)shift(dx<0?1:-1);x0=null})}
-$('#sync').addEventListener('click',()=>DB===G?load():go('mehr'));
+$('#sync').addEventListener('click',()=>DB!==G?go('mehr'):G.needLogin?relogin():load());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB===G)load()});
 setInterval(()=>{if(!document.hidden&&DB===G)load()},120000);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['heute','kalender','einkauf','mehr'].includes(v))go(v)});
@@ -667,7 +678,10 @@ async function shopLoad(){
   renderShop();
 }
 function setShopSync(s){const b=$('#shop-sync');b.className='sync '+s;
-  b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Gleiche ab…':s==='err'?'Offline':'Auf beiden Handys'}
+  if(DB===G&&G.needLogin&&s!=='busy'){b.className='sync err';b.querySelector('span').textContent='Neu verbinden';}
+  else b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Gleiche ab…':s==='err'?'Offline':'Abgeglichen';
+  $('#shop-where').innerHTML=DB===G?(G.needLogin?'<b>Google-Anmeldung abgelaufen.</b> Tippe auf „Neu verbinden“, sonst sieht das andere Handy deine Änderungen nicht.':'Gemeinsam im Kalender <b>'+esc(G.calName()||G.cal())+'</b>'):'Nur auf diesem Handy. Unter <b>Familie</b> mit Google anmelden, damit ihr die Liste teilt.';
+  $('#shop-where').classList.toggle('warn',DB!==G||G.needLogin)}
 function shopReset(){shopKnown=null;shop=[];shopLoad()}
 async function mut(fn){shopBusy++;try{await fn()}catch(e){toast('Hat nicht geklappt. Bist du online?')}finally{shopBusy--}if(!shopBusy)shopLoad()}
 
@@ -716,7 +730,7 @@ function addText(txt){
 $('#shop-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#shop-in').value;$('#shop-in').value='';addText(v);renderSugg();$('#shop-in').focus()});
 $('#shop-in').addEventListener('input',renderSugg);
 $('#sugg').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;addText(b.dataset.add);navigator.vibrate?.(10)});
-$('#shop-sync').addEventListener('click',()=>DB===G?shopLoad():go('mehr'));
+$('#shop-sync').addEventListener('click',()=>DB!==G?go('mehr'):G.needLogin?relogin():shopLoad());
 function toggle(it){it.done=it.done?0:Date.now();navigator.vibrate?.(12);renderShop();mut(()=>SDB().update(it))}
 function del(its,msg){
   const ids=new Set(its.map(x=>x.id));shop=shop.filter(x=>!ids.has(x.id));renderShop();
@@ -946,13 +960,35 @@ $('#cleardemo').addEventListener('click',()=>{store.set('events',(Local.all()||[
 async function showCals(){
   $('#g-connect').style.display='none';$('#g-cal').style.display='';
   $('#g-status').textContent='Verbunden. Neue Termine landen im gewählten Kalender und erscheinen auf beiden Handys.';
-  try{const cs=await G.calendars();$('#calsel').innerHTML=cs.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===G.cal()||(G.cal()==='primary'&&c.primary)?' selected':'')+'>'+esc(c.summaryOverride||c.summary)+'</option>').join('')}catch(e){}
+  try{const cs=await G.calendars();calList=cs;
+    let cur=cs.find(c=>c.id===G.cal())||cs.find(c=>G.cal()==='primary'&&c.primary);
+    // Noch nie gewählt: den Kalender nehmen, in dem schon Daten der Familien-App liegen (z. B. der geteilte Kalender des Partners)
+    if(!store.get('calPicked',false)&&G.cal()==='primary'){const hit=await findAppCal(cs);if(hit){cur=hit;store.set('calPicked',true);if(hit.id!==G.cal()&&!hit.primary)toast('Familienkalender gefunden: '+(hit.summaryOverride||hit.summary))}}
+    if(cur&&(G.cal()==='primary'||G.calName()!==(cur.summaryOverride||cur.summary))){store.set('cal',cur.id);store.set('calName',cur.summaryOverride||cur.summary)}
+    $('#calsel').innerHTML=cs.map(c=>'<option value="'+esc(c.id)+'"'+(cur&&c.id===cur.id?' selected':'')+'>'+esc(c.summaryOverride||c.summary)+(c.primary?' (dein eigener)':'')+'</option>').join('');
+    showCalId()}catch(e){}
+}
+let calList=[];
+async function findAppCal(cs){
+  let best=null,bs=0;
+  for(const c of cs){let sc=0;try{for(const[t,w]of[['morgen',4],['einkauf',2]]){const r=await G.api('calendars/'+encodeURIComponent(c.id)+'/events?maxResults=1&sharedExtendedProperty='+encodeURIComponent('typ='+t)+'&timeMin=1999-12-30T00:00:00Z&timeMax=2000-01-04T00:00:00Z&fields=items(id)');if(r.items?.length)sc+=w}}catch(e){}
+    if(sc)sc+=c.primary?0:1;if(sc>bs){bs=sc;best=c}}
+  return best;
+}
+function showCalId(){$('#calid').innerHTML='Kennung: <b>'+esc(G.cal())+'</b><br>Muss auf beiden Handys gleich sein. Nur dann teilt ihr Liste, Termine und Morgenplan.'}
+async function relogin(){try{await G.auth(true);setSync('ok');await showCals();load();shopReset()}catch(e){toast('Anmeldung hat nicht geklappt')}}
+function onNeedLogin(){setSync('err');setShopSync('err')}
+async function migrateLocal(){
+  const loc=(store.get('shop',[])||[]).filter(x=>!x.done&&!/^s\d$/.test(x.id));if(!loc.length)return;
+  try{const g=await ShopG.list(),have=new Set(g.map(x=>nkey(x.name)));let n=0;
+    for(const it of loc)if(!have.has(nkey(it.name))){await ShopG.add(it);n++}
+    store.set('shop',[]);if(n)toast(n===1?'1 Eintrag in die gemeinsame Liste übernommen':n+' Einträge in die gemeinsame Liste übernommen')}catch(e){}
 }
 $('#g-connect').addEventListener('click',async()=>{
-  try{await G.auth(true);DB=G;await showCals();load();shopReset()}catch(e){toast('Anmeldung hat nicht geklappt')}
+  try{await G.auth('consent');DB=G;await showCals();await migrateLocal();load();shopReset()}catch(e){toast('Anmeldung hat nicht geklappt')}
 });
-$('#calsel').addEventListener('change',e=>{store.set('cal',e.target.value);load();shopReset();toast('Familienkalender gewählt')});
-$('#g-off').addEventListener('click',()=>{store.set('gOn',false);G.token=null;DB=Local;$('#g-connect').style.display='';$('#g-cal').style.display='none';load();shopReset()});
+$('#calsel').addEventListener('change',e=>{store.set('cal',e.target.value);store.set('calPicked',true);const c=calList.find(x=>x.id===e.target.value);store.set('calName',c?(c.summaryOverride||c.summary):'');showCalId();load();shopReset();toast('Familienkalender gewählt')});
+$('#g-off').addEventListener('click',()=>{store.set('gOn',false);store.set('gtok',null);G.token=null;G.needLogin=false;DB=Local;$('#g-connect').style.display='';$('#g-cal').style.display='none';load();shopReset()});
 if(DB===G)showCals();
 
 renderPeople();renderMset();
