@@ -96,6 +96,7 @@ main{max-width:760px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inse
 /* Event rows */
 .day{margin:16px 0 6px;font-weight:900;font-size:15px;color:var(--soft)}
 .day.today{color:var(--coral)}
+.free{color:var(--soft);font-weight:600;margin:8px 0}
 .ev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;padding:12px 14px;margin:8px 0;min-height:64px;box-shadow:0 1px 0 var(--line)}
 .ev .ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff}
 .ev .ic svg{width:24px;height:24px}
@@ -501,16 +502,20 @@ if(DB===Local&&Local.all()===null){
 }
 
 /* ---------- Zustand + Laden ---------- */
-let cache=[],range=null,view='heute',sel=new Date(),month=new Date();month.setDate(1);
+let cache=[],nextEv=null,range=null,view='heute',sel=new Date(),month=new Date();month.setDate(1);
 async function load(){
   const today=new Date();today.setHours(0,0,0,0);
   const from=addD(new Date(Math.min(today,new Date(month.getFullYear(),month.getMonth(),1))),-7);
   const to=addD(new Date(Math.max(addD(today,62),new Date(month.getFullYear(),month.getMonth()+1,0))),7);
   setSync('busy');
-  try{cache=await DB.list(from,to);range={from,to};if(DB===G)store.set('gcache',cache);setSync('ok')}
-  catch(e){if(DB===G){cache=store.get('gcache',[]);setSync('err')}}
+  try{cache=await DB.list(from,to);range={from,to};if(DB===G)store.set('gcache',cache);
+    nextEv=await findNext(today);if(DB===G)store.set('gnext',nextEv);setSync('ok')}
+  catch(e){if(DB===G){cache=store.get('gcache',[]);nextEv=firstFrom(cache,ymd(addD(today,7)))||store.get('gnext',null);setSync('err')}}
   render();mLoad();
 }
+// Nächster Termin nach den kommenden 7 Tagen. Liegt er hinter dem geladenen Zeitraum, wird zwei Jahre weit gesucht.
+const firstFrom=(l,ds)=>l.filter(e=>e.start>=ds).sort((a,b)=>(a.start+(a.time||'')).localeCompare(b.start+(b.time||'')))[0]||null;
+async function findNext(today){const d=addD(today,7),ds=ymd(d);return firstFrom(cache,ds)||firstFrom(await DB.list(d,addD(today,730)),ds)}
 function setSync(s){const b=$('#sync');b.className='sync '+s;
   if(DB===G&&G.needLogin&&s!=='busy'){b.className='sync err';b.querySelector('span').textContent='Neu verbinden';return}
   b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Synchronisiere…':s==='err'?'Offline':'Synchronisiert'}
@@ -529,10 +534,15 @@ function renderHeute(){
   const t=new Date(),h=t.getHours();
   $('#greet').textContent=h<11?'Guten Morgen':h<17?'Hallo':'Guten Abend';
   $('#today-h').textContent=WDL[t.getDay()]+', '+t.getDate()+'. '+MON[t.getMonth()];
-  let html='';
+  let html='',open=false;const now=pad(h)+':'+pad(t.getMinutes());
   for(let i=0;i<7;i++){const d=addD(t,i),ds=ymd(d),ev=onDay(ds);if(!ev.length)continue;
+    if(i||ev.some(e=>e.allDay||e.end>ds||e.time>=now))open=true;
     html+='<div class="day'+(i===0?' today':'')+'">'+(i===0?'Heute':i===1?'Morgen':WDL[d.getDay()]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.')+'</div>'+ev.map(e=>evRow(e,ds)).join('')}
-  $('#week').innerHTML=html||'<div class="card empty">'+emptyArt+'Diese Woche ist noch frei. Tippe auf Plus für einen Termin.</div>';
+  // Steht in den nächsten 7 Tagen nichts mehr an, den nächsten eingetragenen Termin zeigen
+  const nx=!open&&nextEv&&nextEv.start>ymd(t)?nextEv:null;
+  if(nx){const d=parse(nx.start),n=Math.round((d-parse(ymd(t)))/864e5);
+    html+='<p class="free">'+(html?'Sonst steht diese Woche nichts an.':'Diese Woche steht nichts an.')+'</p><div class="day">Nächster Termin in '+n+' Tagen: '+WDL[d.getDay()]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.'+(n>300?d.getFullYear():'')+'</div>'+evRow(nx,nx.start)}
+  $('#week').innerHTML=html||'<div class="card empty">'+emptyArt+'Gerade stehen keine Termine an. Tippe auf Plus für einen Termin.</div>';
   const b=cache.filter(e=>e.cat==='geburtstag'&&e.start>=ymd(t)).sort((a,b)=>a.start.localeCompare(b.start));
   const seen=new Set();const bl=b.filter(e=>!seen.has(e.title)&&seen.add(e.title)).slice(0,3);
   $('#bdays').innerHTML=bl.map(e=>{const n=Math.round((parse(e.start)-parse(ymd(t)))/864e5);return evRow({...e,note:n===0?'heute!':n===1?'morgen':'in '+n+' Tagen'},e.start)}).join('')||'<div class="card empty">Keine Geburtstage in den nächsten Wochen.</div>';
@@ -599,7 +609,7 @@ let tt;function toast(t,undo){$('#toast-t').textContent=t;const b=$('#toast-b');
 /* ---------- Ereignisse ---------- */
 document.addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]');if(g){ev.preventDefault();go(g.dataset.go);return}
-  const r=ev.target.closest('.ev');if(r){const e=cache.find(x=>x.id===r.dataset.id);if(e)openSheet(e);return}
+  const r=ev.target.closest('.ev');if(r){const e=cache.find(x=>x.id===r.dataset.id&&x.start===r.dataset.d)||cache.find(x=>x.id===r.dataset.id)||(nextEv?.id===r.dataset.id?nextEv:null);if(e)openSheet(e);return}
   const c=ev.target.closest('.cell');if(c){const ns=parse(c.dataset.d);if(ymd(ns)===ymd(sel))openSheet(null,c.dataset.d);sel=ns;if(ns.getMonth()!==month.getMonth()){month=new Date(ns.getFullYear(),ns.getMonth(),1);load()}else renderKal()}
 });
 $('#fab').addEventListener('click',()=>openSheet(null));
