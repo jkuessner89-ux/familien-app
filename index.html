@@ -312,7 +312,8 @@ nav.tabs button{position:relative}
     </div>
     <div class="card set" id="mset">
       <h3>Morgen-Übersicht</h3>
-      <p>Wohin müssen die Kinder, und was ziehen sie an? Das gilt für beide Handys, sobald der Google Kalender verbunden ist.</p>
+      <p>Wohin müssen die Kinder, und was ziehen sie an?</p>
+      <p class="note share"></p>
       <label class="f" for="kid-new">Kinder und ihre Woche</label>
       <div id="kids"></div>
       <form class="inline" id="kid-form" autocomplete="off"><input class="inp" id="kid-new" placeholder="Name des Kindes" maxlength="30"><button class="btn">Dazu</button></form>
@@ -325,7 +326,8 @@ nav.tabs button{position:relative}
     </div>
     <div class="card set">
       <h3>Familie</h3>
-      <p>Wer kann bei einem Termin dabei sein? Tippe auf den Kreis, um ein Foto zu wählen. Fotos bleiben nur auf diesem Handy.</p>
+      <p>Wer kann bei einem Termin dabei sein? Tippe auf den Kreis, um ein Foto zu wählen. Namen und Farben teilt ihr, Fotos bleiben nur auf diesem Handy.</p>
+      <p class="note share"></p>
       <div class="people" id="people"></div>
       <div class="btns"><button class="btn ghost" id="addp">Person hinzufügen</button></div>
     </div>
@@ -511,7 +513,7 @@ async function load(){
   catch(e){if(DB===G){cache=store.get('gcache',[]);setSync('err')}}
   render();mLoad();
 }
-function setSync(s){const b=$('#sync');b.className='sync '+s;
+function setSync(s){renderShare();const b=$('#sync');b.className='sync '+s;
   if(DB===G&&G.needLogin&&s!=='busy'){b.className='sync err';b.querySelector('span').textContent='Neu verbinden';return}
   b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Synchronisiere…':s==='err'?'Offline':'Synchronisiert'}
 const onDay=ds=>cache.filter(e=>e.start<=ds&&(e.end||e.start)>=ds).sort((a,b)=>(a.allDay?'':'1'+a.time).localeCompare(b.allDay?'':'1'+b.time));
@@ -681,7 +683,10 @@ function setShopSync(s){const b=$('#shop-sync');b.className='sync '+s;
   if(DB===G&&G.needLogin&&s!=='busy'){b.className='sync err';b.querySelector('span').textContent='Neu verbinden';}
   else b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Gleiche ab…':s==='err'?'Offline':'Abgeglichen';
   $('#shop-where').innerHTML=DB===G?(G.needLogin?'<b>Google-Anmeldung abgelaufen.</b> Tippe auf „Neu verbinden“, sonst sieht das andere Handy deine Änderungen nicht.':'Gemeinsam im Kalender <b>'+esc(G.calName()||G.cal())+'</b>'):'Nur auf diesem Handy. Unter <b>Familie</b> mit Google anmelden, damit ihr die Liste teilt.';
-  $('#shop-where').classList.toggle('warn',DB!==G||G.needLogin)}
+  $('#shop-where').classList.toggle('warn',DB!==G||G.needLogin);renderShare()}
+// Sagt bei Kindern und Familie klar, ob das andere Handy die Angaben sieht
+function renderShare(){const t=DB!==G?'Nur auf diesem Handy. Melde dich oben mit Google an, damit ihr das teilt.':G.needLogin?'Google-Anmeldung abgelaufen. Tippe unter „Heute“ auf „Neu verbinden“, damit ihr das wieder teilt.':'Geteilt im Kalender '+(G.calName()||G.cal());
+  $$('.share').forEach(x=>x.textContent=t)}
 function shopReset(){shopKnown=null;shop=[];shopLoad()}
 async function mut(fn){shopBusy++;try{await fn()}catch(e){toast('Hat nicht geklappt. Bist du online?')}finally{shopBusy--}if(!shopBusy)shopLoad()}
 
@@ -760,6 +765,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB===G)sh
 /* ---------- Morgen-Übersicht ---------- */
 // Bringplan und Wetterort liegen in einem einzigen unsichtbaren Termin im Familienkalender (1.1.2000, typ=morgen).
 // Jede Angabe hat einen eigenen Schlüssel, damit sich Änderungen von zwei Handys nicht überschreiben:
+//   p.<Person> = {n,c,o}: Name, Farbe, Reihenfolge (Fotos bleiben lokal)
 //   ort = {n,lat,lon} · kinder = [{id,n}] · w.<Kind> = {1..5: Ziel} · x.<Datum>.<Kind> = Ziel nur an diesem Tag
 const MorgenG={
   id:'familienappmorgen1',
@@ -779,12 +785,12 @@ const MorgenG={
     }
   }
 };
-let conf=store.get('morgen',{})||{},confBusy=0,confRev=0,mPick=null,wx=store.get('wetter',null),wxBusy=false,wxErr=false;
+let conf=store.get('morgen',{})||{},confBusy=0,confRev=0,mPick=null,wx=store.get('wetter',null),wxBusy=false,wxErr=false;const pImg={};
 const cget=(k,f)=>{try{return conf[k]?JSON.parse(conf[k]):f}catch(e){return f}};
 const kids=()=>cget('kinder',[]);
 const KCOL=['#e89b00','#13a3a3','#8a5bd6','#2f7ef6','#ff6b57'];
 const kidAv=(k,i)=>people.some(p=>p.n===k.n)?av(k.n):'<span class="av" style="background:'+KCOL[i%KCOL.length]+'">'+esc(k.n[0]||'?')+'</span>';
-function confApply(ch){confRev++;for(const[k,v]of Object.entries(ch))if(v==null)delete conf[k];else conf[k]=v;store.set('morgen',conf);renderMorning();renderMset()}
+function confApply(ch,force){confRev++;for(const[k,v]of Object.entries(ch))if(v==null)delete conf[k];else conf[k]=v;store.set('morgen',conf);peopleFromConf(force);renderMorning();renderMset()}
 async function confSave(ch){
   const old={};for(const k in ch)old[k]=conf[k]??null;
   confApply(ch);
@@ -793,17 +799,70 @@ async function confSave(ch){
   for(const k in conf)if(k.startsWith('x.')&&k.slice(2,12)<lim)send[k]=null;
   confBusy++;
   try{await MorgenG.save(send,conf);return old}
-  catch(e){confApply(old);toast('Konnte nicht speichern. Bist du online?');return null}
+  catch(e){confApply(old,true);toast(G.needLogin?'Nicht gespeichert: Bitte unter „Heute“ neu verbinden':'Konnte nicht speichern. Bist du online?');return null}
   finally{confBusy--}
 }
 async function mLoad(){
   wxLoad();
-  if(DB!==G||confBusy)return;
-  confBusy++;const rev=confRev;let r;
-  try{r=await MorgenG.load();
-    if(r===null&&Object.keys(conf).length)await MorgenG.save(conf,conf);
-  }catch(e){return}finally{confBusy--}
-  if(r&&!confBusy&&rev===confRev){conf=r;store.set('morgen',conf);renderMorning();renderMset();wxLoad()}
+  const cal=G.cal();
+  if(DB!==G||confBusy||cal==='primary')return; // 'primary' ist auf jedem Handy ein anderer Kalender
+  confBusy++;const rev=confRev;
+  try{
+    const r=await MorgenG.load(),first=store.get('morgenCal','')!==cal||(r&&!confPeople(r).length&&people.some(p=>!isDefP(p)));
+    if(rev!==confRev||cal!==G.cal())return;
+    const ch=r===null||first?confMerge(r):{},all={...r,...ch};
+    if(Object.keys(ch).length)await MorgenG.save(ch,all);
+    if(rev!==confRev||cal!==G.cal())return;
+    store.set('morgenCal',cal);conf=all;store.set('morgen',conf);
+    peopleFromConf();renderMorning();renderMset();wxLoad();
+  }catch(e){}finally{confBusy--}
+}
+// Erster Kontakt mit einem Kalender: Was nur auf diesem Handy steht, kommt dazu. Vorhandenes im Kalender bleibt.
+const same=(a,b)=>a.n.trim().toLowerCase()===b.n.trim().toLowerCase();
+function confMerge(r){
+  const ch={};
+  if(!r)Object.assign(ch,conf);
+  else{
+    if(!r.ort&&conf.ort)ch.ort=conf.ort;
+    let rk=[];try{rk=JSON.parse(r.kinder||'[]')}catch(e){}
+    const add=[];
+    for(const k of kids()){
+      const m=rk.find(x=>x.id===k.id)||rk.find(x=>same(x,k)),id=m?m.id:k.id;if(!m)add.push(k);
+      for(const key in conf)if(/^[wx]\./.test(key)&&key.endsWith('.'+k.id)){const t=key.slice(0,-k.id.length)+id;if(!r[t])ch[t]=conf[key]}
+    }
+    if(add.length)ch.kinder=JSON.stringify([...rk,...add]);
+  }
+  const rp=confPeople({...r,...ch});
+  if(people.some(p=>!isDefP(p)))people.forEach((p,i)=>{
+    const m=rp.find(x=>x.id===p.id)||rp.find(x=>same(x,p));
+    if(m){if(p.img&&!pImg[m.id])pImg[m.id]=p.img}
+    else if(!(rp.length&&isDefP(p))){p.id=p.id||newId();ch['p.'+p.id]=pVal(p,rp.length+i)}
+  });
+  return ch;
+}
+
+/* Familie: im Kalender geteilt, Fotos nur lokal */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pVal=(p,o)=>JSON.stringify({n:p.n,c:p.c,o});
+const isDefP=p=>!p.img&&['Papa#17453b','Mama#ff6b57','Kinder#e89b00'].includes(p.n+p.c);
+function confPeople(c){const l=[];for(const k in c)if(k.startsWith('p.')&&c[k])try{l.push({...JSON.parse(c[k]),id:k.slice(2)})}catch(e){}
+  return l.filter(p=>p.n&&p.c).sort((a,b)=>a.o-b.o||a.id.localeCompare(b.id))}
+function peopleFromConf(force){
+  const l=confPeople(conf),f=document.activeElement;if(DB!==G||!l.length)return;
+  if(!force&&$('#people').contains(f)&&f.classList.contains('inp'))return; // beim Tippen nichts unter den Fingern austauschen
+  for(const p of people)if(p.id&&p.img)pImg[p.id]=p.img;
+  const nw=l.map(p=>pImg[p.id]?{...p,img:pImg[p.id]}:p);
+  if(JSON.stringify(nw)===JSON.stringify(people))return;
+  people=nw;store.set('people',people);renderPeople();render();
+}
+// Nach jeder Änderung an "people": lokal merken und nur das Geänderte teilen
+async function peopleSave(){
+  people.forEach(p=>p.id=p.id||newId());store.set('people',people);render();
+  if(DB!==G)return;
+  const ch={},ids=new Set(people.map(p=>p.id));let o=Math.max(-1,...people.map(p=>p.o??-1));
+  for(const p of people){p.o=p.o??++o;const v=pVal(p,p.o);if(conf['p.'+p.id]!==v)ch['p.'+p.id]=v}
+  for(const k in conf)if(k.startsWith('p.')&&!ids.has(k.slice(2)))ch[k]=null;
+  if(Object.keys(ch).length)await confSave(ch);
 }
 
 /* Bundesweite Feiertage: da wird niemand gebracht */
@@ -953,9 +1012,9 @@ setInterval(()=>{if(!document.hidden){renderMorning();wxLoad()}},300000);
 /* ---------- Einstellungen ---------- */
 function renderPeople(){$('#people').innerHTML=people.map((p,i)=>'<div class="person"><label class="av ph" style="background:'+esc(p.c)+'" title="Foto wählen">'+(p.img?'<img alt="" src="'+p.img+'">':esc((p.n||'?')[0]))+'<input type="file" accept="image/*" data-ph="'+i+'" aria-label="Foto für '+esc(p.n)+'"></label><input type="color" value="'+esc(p.c)+'" data-i="'+i+'" aria-label="Farbe"><input class="inp" value="'+esc(p.n)+'" data-i="'+i+'" id="pn'+i+'" aria-label="Name"><button class="round" data-rm="'+i+'" aria-label="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>').join('')}
 $('#people').addEventListener('change',e=>{if(e.target.dataset.ph!=null){const i=+e.target.dataset.ph,f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);people[i].img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(im.src);store.set('people',people);renderPeople();render();toast('Foto gespeichert')};im.src=URL.createObjectURL(f);return}
-  const i=+e.target.dataset.i;if(isNaN(i))return;if(e.target.type==='color')people[i].c=e.target.value;else people[i].n=e.target.value.trim()||people[i].n;store.set('people',people);render()});
-$('#people').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;people.splice(+b.dataset.rm,1);store.set('people',people);renderPeople();render()});
-$('#addp').addEventListener('click',()=>{people.push({n:'Neu',c:'#2f7ef6'});store.set('people',people);renderPeople();$('#pn'+(people.length-1)).select()});
+  const i=+e.target.dataset.i;if(isNaN(i))return;if(e.target.type==='color')people[i].c=e.target.value;else people[i].n=e.target.value.trim()||people[i].n;peopleSave()});
+$('#people').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;people.splice(+b.dataset.rm,1);renderPeople();peopleSave()});
+$('#addp').addEventListener('click',()=>{people.push({n:'Neu',c:'#2f7ef6'});renderPeople();peopleSave();$('#pn'+(people.length-1)).select()});
 $('#cleardemo').addEventListener('click',()=>{store.set('events',(Local.all()||[]).filter(e=>!e.demo));load();toast('Beispiele entfernt')});
 async function showCals(){
   $('#g-connect').style.display='none';$('#g-cal').style.display='';
@@ -966,7 +1025,7 @@ async function showCals(){
     if(!store.get('calPicked',false)&&G.cal()==='primary'){const hit=await findAppCal(cs);if(hit){cur=hit;store.set('calPicked',true);if(hit.id!==G.cal()&&!hit.primary)toast('Familienkalender gefunden: '+(hit.summaryOverride||hit.summary))}}
     if(cur&&(G.cal()==='primary'||G.calName()!==(cur.summaryOverride||cur.summary))){store.set('cal',cur.id);store.set('calName',cur.summaryOverride||cur.summary)}
     $('#calsel').innerHTML=cs.map(c=>'<option value="'+esc(c.id)+'"'+(cur&&c.id===cur.id?' selected':'')+'>'+esc(c.summaryOverride||c.summary)+(c.primary?' (dein eigener)':'')+'</option>').join('');
-    showCalId()}catch(e){}
+    showCalId();mLoad()}catch(e){}
 }
 let calList=[];
 async function findAppCal(cs){
@@ -975,7 +1034,7 @@ async function findAppCal(cs){
     if(sc)sc+=c.primary?0:1;if(sc>bs){bs=sc;best=c}}
   return best;
 }
-function showCalId(){$('#calid').innerHTML='Kennung: <b>'+esc(G.cal())+'</b><br>Muss auf beiden Handys gleich sein. Nur dann teilt ihr Liste, Termine und Morgenplan.'}
+function showCalId(){renderShare();$('#calid').innerHTML='Kennung: <b>'+esc(G.cal())+'</b><br>Muss auf beiden Handys gleich sein. Nur dann teilt ihr Liste, Termine und Morgenplan.'}
 async function relogin(){try{await G.auth(true);setSync('ok');await showCals();load();shopReset()}catch(e){toast('Anmeldung hat nicht geklappt')}}
 function onNeedLogin(){setSync('err');setShopSync('err')}
 async function migrateLocal(){
