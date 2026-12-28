@@ -513,7 +513,7 @@ async function load(){
   catch(e){if(DB===G){cache=store.get('gcache',[]);setSync('err')}}
   render();mLoad();
 }
-function setSync(s){renderShare();const b=$('#sync');b.className='sync '+s;
+function setSync(s){const b=$('#sync');b.className='sync '+s;
   if(DB===G&&G.needLogin&&s!=='busy'){b.className='sync err';b.querySelector('span').textContent='Neu verbinden';return}
   b.querySelector('span').textContent=DB===Local?'Nur auf diesem Handy':s==='busy'?'Synchronisiere…':s==='err'?'Offline':'Synchronisiert'}
 const onDay=ds=>cache.filter(e=>e.start<=ds&&(e.end||e.start)>=ds).sort((a,b)=>(a.allDay?'':'1'+a.time).localeCompare(b.allDay?'':'1'+b.time));
@@ -803,7 +803,7 @@ async function confSave(ch){
   finally{confBusy--}
 }
 async function mLoad(){
-  wxLoad();
+  renderShare();wxLoad();
   const cal=G.cal();
   if(DB!==G||confBusy||cal==='primary')return; // 'primary' ist auf jedem Handy ein anderer Kalender
   confBusy++;const rev=confRev;
